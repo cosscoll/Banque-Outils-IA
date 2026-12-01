@@ -143,3 +143,6 @@ Le même contrat s'applique aux six banques avec noms adaptés. Les autres forma
 - Les 12 modèles de Rédaction ont été rédigés en V0.1 dans un Google Doc privé. Cela n'atteste ni le packaging, ni la licence complète, ni une validation par clients.
 - Les cinq autres banques possèdent actuellement des pages de présentation, **pas leurs outils terminés**.
 - Aucun ZIP payant, catalogue premium ou fichier de livraison commerciale validé en production.
+
+### Mise à jour W — 01/12/2026
+Le démonstrateur gratuit Cadrage Site V1 couvre une arborescence de sections monopage, un plan de contenu et un export HTML statique sans script ni service externe. Les objectifs et styles sont prédéfinis, l’utilisateur fournit les faits ; les coordonnées sont textuelles. Les dix sections premium, cas commentés et validation terrain restent distincts. Voir [annexe K](./RECETTE_CADRAGE_SITE_V1.md).

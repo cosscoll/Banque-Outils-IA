@@ -7,7 +7,7 @@ if(!['pack-pro','banque-ia'].includes(kind)||!['https://cosscoll.github.io/Pack-
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const out='artifacts/public-browser-smoke';await mkdir(out,{recursive:true});
 const report={site:kind,url,started_at:new Date().toISOString(),main_html_match:false,desktop:false,mobile:false,files_match:{},errors:[]};
-const expectedPaths=kind==='banque-ia'?['index.html','produit.html','pack-redaction.html','outils/assistant-messages.html','assets/message-generator.js','assets/product-showroom.css']:['index.html'];
+const expectedPaths=kind==='banque-ia'?['index.html','produit.html','pack-redaction.html','outils/assistant-messages.html','assets/message-generator.js','assets/product-showroom.css','pack-sites-web.html','outils/cadrage-site.html','assets/site-builder.js','assets/site-builder.css']:['index.html'];
 try{
  const expected=Object.fromEntries(await Promise.all(expectedPaths.map(async path=>[path,hash(await readFile(path))])));
  for(let attempt=0;attempt<8;attempt++){
@@ -82,6 +82,30 @@ try{
       if(runtime.length)throw Error('Writing route JS errors '+runtime.join('; '));
       report[mode+'_writing']=true;report[mode+'_writing_metrics']=toolMetrics;
       await page.screenshot({path:out+'/redaction-'+mode+'.png',fullPage:true,timeout:10000});
+      runtime.length=0;
+      const webResponse=await page.goto(new URL('pack-sites-web.html',url).href,{waitUntil:'domcontentloaded',timeout:30000});
+      if(webResponse?.status()!==200)throw Error('Site product HTTP '+webResponse?.status());
+      const webCase=mode==='desktop'?'artisan':'commerce';
+      await page.locator('.showroom-case[href$="#cas-'+webCase+'"]').click();
+      await page.waitForURL('**/outils/cadrage-site.html#cas-'+webCase);
+      const business=mode==='desktop'?'Atelier des Cycles':'Librairie des Rives';
+      if(!(await page.locator('#site-business').inputValue()).includes(business))throw Error('Site case not loaded');
+      await page.locator('#siteForm button[type="submit"]').click();
+      const siteFrame=page.frameLocator('#sitePreview');
+      if(!(await siteFrame.locator('h1').innerText()).includes(business))throw Error('Site preview not generated');
+      const siteDownload=page.waitForEvent('download');await page.locator('#downloadSite').click();
+      const siteHtml=await readFile(await (await siteDownload).path(),'utf8');
+      if(!siteHtml.includes(business)||!siteHtml.includes('href="#contact"')||siteHtml.includes('about:srcdoc'))throw Error('Standalone HTML export incorrect');
+      const planDownload=page.waitForEvent('download');await page.locator('#downloadBrief').click();
+      const plan=await readFile(await (await planDownload).path(),'utf8');
+      if(!plan.includes('Checklist de contenu')||!plan.includes(business))throw Error('Markdown plan export incorrect');
+      await page.locator('#site-offer').fill('Offre fictive révisée');
+      if(!await page.locator('#downloadSite').isDisabled())throw Error('Stale site export still enabled');
+      const siteMetrics=await page.evaluate(()=>({pageWidth:document.documentElement.scrollWidth,viewport:innerWidth}));
+      if(siteMetrics.pageWidth>siteMetrics.viewport+4||runtime.length)throw Error('Site builder runtime or overflow '+JSON.stringify({siteMetrics,runtime}));
+      report[mode+'_site_builder']=true;report[mode+'_site_builder_metrics']=siteMetrics;
+      await page.locator('#siteForm button[type="submit"]').click();
+      await page.screenshot({path:out+'/cadrage-site-'+mode+'.png',fullPage:true,timeout:10000});
      }
      report[mode]=true;report[mode+'_metrics']=metrics;
      if(runtime.length)report[mode+'_warnings']=runtime.slice(0,3);
@@ -92,7 +116,7 @@ try{
  }
 }catch(e){report.errors.push(String(e.message||e))}
 report.ended_at=new Date().toISOString();
-report.verified_online=expectedPaths.every(path=>report.files_match[path]===true)&&report.desktop&&report.mobile&&(kind!=='banque-ia'||(report.desktop_writing===true&&report.mobile_writing===true));
+report.verified_online=expectedPaths.every(path=>report.files_match[path]===true)&&report.desktop&&report.mobile&&(kind!=='banque-ia'||(report.desktop_writing===true&&report.mobile_writing===true&&report.desktop_site_builder===true&&report.mobile_site_builder===true));
 await writeFile(out+'/report.json',JSON.stringify(report,null,2)+'\n');
 if(process.env.GITHUB_STEP_SUMMARY){
  const {appendFile}=await import('node:fs/promises');
@@ -101,7 +125,7 @@ if(process.env.GITHUB_STEP_SUMMARY){
   '| Fichiers publics identiques au code main | '+(expectedPaths.every(path=>report.files_match[path]===true)?'OK':'NON')+' |\n'+
   '| Chromium bureau avec interaction | '+(report.desktop?'OK':'NON')+' |\n'+
   '| Chromium mobile avec interaction | '+(report.mobile?'OK':'NON')+' |\n\n'+
-  (kind==='banque-ia'?'| Assistant Rédaction (bureau + mobile, export) | '+(report.desktop_writing&&report.mobile_writing?'OK':'NON')+' |\n\n':'')+
+  (kind==='banque-ia'?'| Assistant Rédaction (bureau + mobile, export) | '+(report.desktop_writing&&report.mobile_writing?'OK':'NON')+' |\n| Cadrage Site (bureau + mobile, HTML et Markdown) | '+(report.desktop_site_builder&&report.mobile_site_builder?'OK':'NON')+' |\n\n':'')+
   'Ne valide pas les accès privés, achats ou performances sur appareils physiques.\n');
 }
 console.log('Public deployment: '+(report.verified_online?'VERIFIED':'NOT VERIFIED'),JSON.stringify(report.errors));
