@@ -146,3 +146,6 @@ Le même contrat s'applique aux six banques avec noms adaptés. Les autres forma
 
 ### Mise à jour W — 01/12/2026
 Le démonstrateur gratuit Cadrage Site V1 couvre une arborescence de sections monopage, un plan de contenu et un export HTML statique sans script ni service externe. Les objectifs et styles sont prédéfinis, l’utilisateur fournit les faits ; les coordonnées sont textuelles. Les dix sections premium, cas commentés et validation terrain restent distincts. Voir [annexe K](./RECETTE_CADRAGE_SITE_V1.md).
+
+### Mise à jour A — 01/12/2026
+Le Cartographe du flux V1 propose trois plans fictifs modifiables, des hypothèses explicites, un journal des étapes et des exports documentaires. Le refus, le délai, l'entrée manquante, la condition, le doublon et l'erreur arrêtent le traitement ; un succès n'est jamais une action réelle. Voir [annexe L](./RECETTE_CARTOGRAPHE_FLUX_V1.md). La bibliothèque privée A-02 et la recette terrain restent distinctes.
