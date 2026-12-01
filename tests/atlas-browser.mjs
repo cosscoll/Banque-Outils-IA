@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html','outils/storyboard.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -239,6 +239,28 @@ try{
     if(width===390||width===1440)await page.screenshot({path:join(evidence,'brief-visuel-'+width+'.png'),fullPage:true});await page.close();checked++;
   }
   const noVisual=await browser.newPage({javaScriptEnabled:false});await open(noVisual,'outils/brief-visuel.html');assert.equal(await noVisual.locator('#visual-title').isDisabled(),true);await noVisual.close();
+
+  // Storyboard: actual CSV, TXT and SRT, editing and duration checks.
+  for(const width of [320,390,768,1440]){
+    const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'pack-video-audio.html');await page.locator('.showroom-case[href$="#cas-artisan"]').click();
+    assert.match(await page.locator('#story-title').inputValue(),/Découvrir un artisan/);
+    const run=()=>page.locator('#storyForm button[type="submit"]').click();
+    await run();assert.match(await page.locator('#storySummary').innerText(),/30 s \/ 30 s/);assert.equal(await page.locator('#storyTimeline li').count(),4);
+    for(const [id,pattern] of [['storyCsv',/Début \(s\)/],['storyTxt',/SCRIPT DE VOIX OFF/],['storySrt',/00:00:25,000 --> 00:00:30,000/]]){
+      const d=page.waitForEvent('download');await page.locator('#'+id).click();assert.match(readFileSync(await (await d).path(),'utf8'),pattern);
+    }
+    await page.locator('#storyShots [data-field="duration"]').first().fill('6');
+    assert.equal(await page.locator('#storyCsv').isDisabled(),true);await run();assert.equal(await page.locator('#storySummary').getAttribute('data-state'),'over');
+    await page.locator('#storyShots [data-move="down"]').first().click();await run();assert.match(await page.locator('#storyTimeline li').first().innerText(),/Le geste/);
+    await page.locator('#addStoryShot').click();assert.equal(await page.locator('#storyShots .story-shot').count(),5);await page.locator('#storyShots [data-remove]').last().click();assert.equal(await page.locator('#storyShots .story-shot').count(),4);
+    await page.locator('#storyShots [data-field="title"]').first().fill('=HYPERLINK("https://example.invalid")');
+    await run();const d=page.waitForEvent('download');await page.locator('#storyCsv').click();const csv=readFileSync(await (await d).path(),'utf8');assert.ok(csv.includes("\"'=HYPERLINK(\"\"https://example.invalid\"\")\""));
+    await page.locator('#storyShots [data-field="action"]').first().fill('<img src=x onerror=alert(1)>');await run();assert.equal(await page.locator('#storyTimeline img').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4,'Storyboard sans débordement '+width);assert.deepEqual(errors,[]);
+    if(width===390||width===1440)await page.screenshot({path:join(evidence,'storyboard-'+width+'.png'),fullPage:true});await page.close();checked++;
+  }
+  const noStory=await browser.newPage({javaScriptEnabled:false});await open(noStory,'outils/storyboard.html');assert.equal(await noStory.locator('#story-title').isDisabled(),true);await noStory.close();
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.

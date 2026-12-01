@@ -152,3 +152,6 @@ Le Cartographe du flux V1 propose trois plans fictifs modifiables, des hypothès
 
 ### Mise à jour V — 01/12/2026
 Brief Visuel V1 couvre quatre formats numériques, trois styles, trois cas fictifs, couleurs hexadécimales via sélecteur et export SVG/PNG/Markdown. Le contrôle de contraste est limité aux couleurs du gabarit ; vérifier la lisibilité et les droits avant diffusion. Voir [annexe M](./RECETTE_BRIEF_VISUEL_V1.md). La bibliothèque premium et la recette terrain restent distinctes.
+
+### Mise à jour M — 01/12/2026
+Storyboard V1 propose trois cas fictifs, trois cibles, deux orientations, plans éditables et durées cumulées, CSV protégé contre les cellules à risque de formule, TXT et brouillon SRT. Voir [annexe N](./RECETTE_STORYBOARD_V1.md). Le SRT ne remplace pas une transcription et une synchronisation après montage. Le kit privé et la recette terrain restent distincts.
