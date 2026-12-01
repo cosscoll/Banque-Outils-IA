@@ -145,3 +145,30 @@ test('qualité R-02 : sorties cohérentes sur 3 canaux x 3 tons et 20 exemples f
   controls.messageForm.handlers.submit({preventDefault(){}});
   assert.match(controls.messageStatus.textContent,/Complétez/,'espaces seuls interdits');
 });
+
+
+test('R-02 : offres libres, ponctuation et validation des champs',()=>{
+  const controls={};
+  for(const [id,value] of Object.entries({business:'Studio Nord',audience:'les artisans',offer:'Nous créons des sites web.',benefit:'Présenter votre activité…',cta:'Demandez un devis;',channel:'post',tone:'pro',messageForm:'',messageOutput:'',messageStatus:'',copyMessage:'',saveMessage:''})){
+    controls[id]={value,disabled:false,textContent:'',handlers:{},addEventListener(e,fn){this.handlers[e]=fn;},reportValidity(){return true;}};
+  }
+  vm.runInNewContext(script,{document:{getElementById:id=>controls[id]}});
+  const submit=()=>controls.messageForm.handlers.submit({preventDefault(){}});
+  for(const channel of ['post','web']){
+    controls.channel.value=channel;
+    for(const offer of ['Nous créons des sites web.','Création de sites web','J’accompagne les artisans.','Sites vitrines sur mesure']){
+      controls.offer.value=offer;submit();
+      assert.ok(controls.messageOutput.value.includes('Studio Nord'));
+      assert.ok(controls.messageOutput.value.includes('Offre : '+offer));
+      assert.doesNotMatch(controls.messageOutput.value,/propose (Nous|J’accompagne)|…\.|;\./);
+    }
+    controls.offer.value='un site vitrine';submit();
+    assert.match(controls.messageOutput.value,/Studio Nord propose un site vitrine\./);
+  }
+  controls.channel.value='email';submit();
+  assert.match(controls.messageOutput.value,/Objet : Présenter votre activité — Studio Nord/);
+  const before=controls.messageOutput.value;
+  controls.offer.value='...';submit();
+  assert.match(controls.messageStatus.textContent,/Complétez/);
+  assert.equal(controls.messageOutput.value,before);
+});
