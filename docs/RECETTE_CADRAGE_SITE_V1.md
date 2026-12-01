@@ -19,3 +19,5 @@ Assistant public local avec trois cas fictifs, cinq sections optionnelles, deux 
 | WT-10 | Modifications après génération | Les exports précédents sont désactivés |
 
 Tests automatisés ajoutés ; statut de CI à vérifier sur SHA exact. Les coordonnées sont affichées comme texte, sans lien actif ni formulaire. Aucune preuve commerciale inventée, zones explicites à compléter. Le prototype doit rester non indexable jusqu’à validation des contenus et de la publication. Les tests humains, Safari/Android physiques, les dix sections réutilisables et les trois prototypes premium commentés restent à produire/valider. Aucun G4/G5.
+
+Le contrôle en production compare dix fichiers publics (pages et assets des deux outils). Il exerce aussi les exports HTML/Markdown du nouveau parcours sur desktop et mobile. Défaut reproduit dans Chromium isolé : un lien #contact dans srcdoc peut sortir du document. L’aperçu utilise about:srcdoc#contact ; l’export conserve #contact pour rester autonome.

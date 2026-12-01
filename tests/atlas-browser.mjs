@@ -174,11 +174,11 @@ try{
     await page.locator('#siteForm button[type="submit"]').click();
     assert.match(await page.locator('#siteBrief').innerText(),/Arborescence/);
     const frame=page.frameLocator('#sitePreview');assert.match(await frame.locator('h1').innerText(),/Librairie des Rives/);
-    assert.equal(await frame.locator('a.button').getAttribute('href'),'#contact');
+    assert.equal(await frame.locator('a.button').getAttribute('href'),'about:srcdoc#contact');
     await frame.locator('a.button').click();
     assert.ok(await frame.locator('#contact').isVisible());
     const download=page.waitForEvent('download');await page.locator('#downloadSite').click();const file=await download;
-    const exported=readFileSync(await file.path(),'utf8');assert.match(exported,/<!doctype html>/);assert.match(exported,/Librairie des Rives/);
+    const exported=readFileSync(await file.path(),'utf8');assert.match(exported,/<!doctype html>/);assert.match(exported,/Librairie des Rives/);assert.ok(exported.includes('href="#contact"'));assert.ok(!exported.includes('about:srcdoc'));
     const brief=page.waitForEvent('download');await page.locator('#downloadBrief').click();assert.match(readFileSync(await (await brief).path(),'utf8'),/Checklist de contenu/);
     const standalone=await browser.newPage({viewport:{width,height:850}});const requests=[];standalone.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
     await standalone.setContent(exported);assert.equal(await standalone.locator('h1').count(),1);
