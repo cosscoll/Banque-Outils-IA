@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -165,6 +165,31 @@ try{
     checked++;
   }
 
+
+  // Cadrage Site: product route, real downloads and isolated preview at four widths.
+  for(const width of [320,390,768,1440]){
+    const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'pack-sites-web.html');await page.locator('.showroom-case[href$="#cas-commerce"]').click();
+    assert.match(await page.locator('#site-business').inputValue(),/Librairie des Rives/);
+    await page.locator('#siteForm button[type="submit"]').click();
+    assert.match(await page.locator('#siteBrief').innerText(),/Arborescence/);
+    const frame=page.frameLocator('#sitePreview');assert.match(await frame.locator('h1').innerText(),/Librairie des Rives/);
+    assert.equal(await frame.locator('a.button').getAttribute('href'),'#contact');
+    await frame.locator('a.button').click();
+    assert.ok(await frame.locator('#contact').isVisible());
+    const download=page.waitForEvent('download');await page.locator('#downloadSite').click();const file=await download;
+    const exported=readFileSync(await file.path(),'utf8');assert.match(exported,/<!doctype html>/);assert.match(exported,/Librairie des Rives/);
+    const brief=page.waitForEvent('download');await page.locator('#downloadBrief').click();assert.match(readFileSync(await (await brief).path(),'utf8'),/Checklist de contenu/);
+    const standalone=await browser.newPage({viewport:{width,height:850}});const requests=[];standalone.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
+    await standalone.setContent(exported);assert.equal(await standalone.locator('h1').count(),1);
+    assert.ok(await standalone.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=2,'Export sans débordement '+width);
+    assert.equal(requests.length,0,'Export autonome sans réseau');await standalone.close();
+    await page.locator('#site-offer').fill('<img src=x onerror=alert(1)>');assert.equal(await page.locator('#downloadSite').isDisabled(),true);
+    await page.locator('#siteForm button[type="submit"]').click();assert.equal(await frame.locator('img').count(),0);assert.match(await frame.locator('main').innerText(),/<img src=x onerror=alert\(1\)>/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4,'Outil sans débordement '+width);
+    assert.deepEqual(errors,[]);if(width===390||width===1440)await page.screenshot({path:join(evidence,'cadrage-site-'+width+'.png'),fullPage:true});await page.close();checked++;
+  }
+  const disabledSite=await browser.newPage({javaScriptEnabled:false});await open(disabledSite,'outils/cadrage-site.html');assert.equal(await disabledSite.locator('#site-business').isDisabled(),true);await disabledSite.close();
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
