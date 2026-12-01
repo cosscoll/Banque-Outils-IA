@@ -15,16 +15,47 @@
     return /[.!?…]$/.test(clean)?clean:clean+'.';
   };
   const hasContent=s=>/[\p{L}\p{N}]/u.test(s);
-  // Only join an explicitly nominal offer to the company name.
-  // Free-form sentences and bare descriptions are retained under a neutral label.
-  const offerLine=v=>/^(?:un|une|des|du|le|la|les)\s|^l[’']|^de\s+la\s/i.test(v.offer)
-    ?v.business+' propose '+sentence(v.offer)
-    :'Offre : '+sentence(v.offer);
+  // A leading article does not prove that the input is a noun phrase.
+  // Neutral labels preserve both a description and a complete sentence.
+  const offerLine=v=>'Offre : '+sentence(v.offer);
   const upper=s=>s.charAt(0).toLocaleUpperCase('fr')+s.slice(1);
   const validChannel=new Set(['email','post','web']);
   const validTone=new Set(['pro','warm','direct']);
+  const limits={business:80,audience:110,offer:160,benefit:160,cta:160};
+  const cases={
+    artisan:{business:'Atelier des Cycles (fictif)',audience:'les cyclistes du quartier',offer:'Nous proposons une révision de vélo sur rendez-vous.',benefit:'identifier les points d’entretien à prévoir',cta:'Contactez-nous pour demander un créneau.',channel:'email',tone:'pro'},
+    commerce:{business:'Librairie des Rives (fictive)',audience:'les lecteurs du quartier',offer:'une sélection de livres à découvrir en boutique',benefit:'trouver une lecture adaptée à ses envies',cta:'Venez découvrir la sélection en boutique.',channel:'post',tone:'warm'},
+    consultant:{business:'Studio Cap (fictif)',audience:'les indépendants qui lancent leur activité',offer:'Un entretien permet de clarifier les priorités du projet.',benefit:'identifier les prochaines étapes du projet',cta:'Demandez un premier échange.',channel:'web',tone:'direct'}
+  };
+  const caseSelect=document.getElementById('messageCase');
+  const caseButton=document.getElementById('loadMessageCase');
+  const checklist=document.getElementById('reviewChecklist');
+  const reviewStatus=document.getElementById('reviewStatus');
+  const checks=checklist?Array.from(checklist.querySelectorAll('input[type="checkbox"]')):[];
+  let edited=false;
+  function refreshReview(){
+    if(!reviewStatus)return;
+    const count=checks.filter(check=>check.checked).length;
+    reviewStatus.textContent=count+'/'+checks.length+' points vérifiés'+(count===checks.length?' par vous. Cela ne garantit pas la conformité du message.':'.');
+  }
+  function clearReview(){
+    checks.forEach(check=>{check.checked=false;});
+    refreshReview();
+  }
+  checks.forEach(check=>check.addEventListener('change',refreshReview));
+  function mayReplace(){
+    return !edited||!output.value.trim()||window.confirm('Votre brouillon a été modifié. Voulez-vous vraiment le remplacer ? Copiez ou téléchargez-le avant si nécessaire.');
+  }
+  if(caseButton&&caseSelect){
+    caseButton.addEventListener('click',()=>{
+      if(!Object.prototype.hasOwnProperty.call(cases,caseSelect.value))return;
+      const example=cases[caseSelect.value];
+      Object.entries(example).forEach(([id,text])=>{document.getElementById(id).value=text;});
+      status.textContent='Exemple fictif chargé. '+(output.value.trim()?'Votre brouillon est conservé. ':'')+'Cliquez sur « Créer mon brouillon » pour générer le texte.';
+    });
+  }
   const introductions={
-    pro:'Voici une proposition adaptée à vos besoins.',
+    pro:'Nous vous présentons notre offre.',
     warm:'Nous souhaitons partager avec vous une idée à découvrir.',
     direct:'Voici notre proposition, en bref.'
   };
@@ -87,16 +118,21 @@
       offer:value('offer'),benefit:value('benefit'),cta:value('cta'),
       channel:value('channel'),tone:value('tone')
     };
-    if(Object.values(values).some(x=>!hasContent(x))||!validChannel.has(values.channel)||!validTone.has(values.tone)){
+    if(Object.values(values).some(x=>!hasContent(x))||Object.entries(limits).some(([id,max])=>values[id].length>max)||!validChannel.has(values.channel)||!validTone.has(values.tone)){
       status.textContent='Complétez les champs requis avec du texte ou des chiffres et choisissez un format valide. Le brouillon précédent reste inchangé.';
       return;
     }
+    if(!mayReplace()){status.textContent='Remplacement annulé. Votre brouillon est conservé.';return;}
     output.value=build(values);
+    edited=false;
+    clearReview();
     syncExport();
     status.textContent='Brouillon créé sur votre appareil. Relisez-le et modifiez-le librement.';
   });
 
   output.addEventListener('input',()=>{
+    edited=true;
+    clearReview();
     syncExport();
     status.textContent=output.value.trim()?'Brouillon modifié. Vous pouvez copier ou exporter cette version.':'Brouillon vide. Créez un nouveau texte.';
   });
@@ -131,9 +167,18 @@
     status.textContent='Fichier texte préparé sur votre appareil.';
   });
 
-  form.addEventListener('reset',()=>{
+  form.addEventListener('reset',event=>{
+    if(!mayReplace()){event.preventDefault();status.textContent='Réinitialisation annulée. Votre brouillon est conservé.';return;}
     output.value='';
+    edited=false;
+    clearReview();
     syncExport();
     status.textContent='Exemple restauré.';
   });
+  // Fail closed: inputs cannot be submitted by the browser without the local controller.
+  const fields=document.getElementById('messageFields');
+  if(fields)fields.disabled=false;
+  if(caseButton)caseButton.disabled=false;
+  if(caseSelect)caseSelect.disabled=false;
+  refreshReview();
 })();

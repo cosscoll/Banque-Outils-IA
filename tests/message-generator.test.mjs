@@ -65,7 +65,7 @@ test('outil de rédaction : exercice fonctionnel réel en mémoire, trois canaux
   assert.equal(elements.saveMessage.disabled,false);
   elements.channel.value='post';elements.tone.value='warm';
   submit({preventDefault(){}});
-  assert.match(elements.messageOutput.value,/Atelier Papier propose/);
+  assert.match(elements.messageOutput.value,/Offre : un atelier de dessin/);
   assert.doesNotMatch(elements.messageOutput.value,/Objet :/);
   elements.channel.value='web';submit({preventDefault(){}});
   assert.match(elements.messageOutput.value,/Notre objectif/);
@@ -163,7 +163,7 @@ test('R-02 : offres libres, ponctuation et validation des champs',()=>{
       assert.doesNotMatch(controls.messageOutput.value,/propose (Nous|J’accompagne)|…\.|;\./);
     }
     controls.offer.value='un site vitrine';submit();
-    assert.match(controls.messageOutput.value,/Studio Nord propose un site vitrine\./);
+    assert.match(controls.messageOutput.value,/Offre : un site vitrine\./);
   }
   controls.channel.value='email';submit();
   assert.match(controls.messageOutput.value,/Objet : Présenter votre activité — Studio Nord/);
@@ -171,4 +171,32 @@ test('R-02 : offres libres, ponctuation et validation des champs',()=>{
   controls.offer.value='...';submit();
   assert.match(controls.messageStatus.textContent,/Complétez/);
   assert.equal(controls.messageOutput.value,before);
+});
+
+
+test('R-02/R-06/R-07 : exemples, annulation et vérification humaine réinitialisable',()=>{
+  const controls={};
+  const make=(value='')=>({value,disabled:true,checked:false,textContent:'',handlers:{},addEventListener(e,fn){this.handlers[e]=fn;},reportValidity(){return true;},focus(){},select(){}});
+  for(const [id,value] of Object.entries({business:'Studio Nord',audience:'les artisans',offer:'Le service inclut une visite.',benefit:'clarifier le besoin',cta:'Demandez un devis',channel:'web',tone:'pro',messageForm:'',messageOutput:'',messageStatus:'',copyMessage:'',saveMessage:'',messageCase:'artisan',loadMessageCase:'',messageFields:'',reviewStatus:''}))controls[id]=make(value);
+  const checks=Array.from({length:5},()=>make());
+  controls.reviewChecklist={querySelectorAll:()=>checks};
+  let accept=false,confirmations=0;
+  vm.runInNewContext(script,{document:{getElementById:id=>controls[id]},window:{confirm(){confirmations++;return accept;}}});
+  const submit=()=>controls.messageForm.handlers.submit({preventDefault(){}});
+  assert.equal(controls.messageFields.disabled,false);
+  submit();assert.match(controls.messageOutput.value,/Offre : Le service inclut une visite\./);
+  assert.doesNotMatch(controls.messageOutput.value,/propose Le service/);
+  checks[0].checked=true;checks[0].handlers.change();assert.match(controls.reviewStatus.textContent,/1\/5/);
+  controls.messageOutput.value='Brouillon personnalisé avec des accents : é, œ.';controls.messageOutput.handlers.input();
+  assert.equal(checks[0].checked,false);assert.match(controls.reviewStatus.textContent,/0\/5/);
+  const original=controls.messageOutput.value;
+  controls.loadMessageCase.handlers.click();assert.match(controls.business.value,/Atelier des Cycles/);assert.equal(controls.messageOutput.value,original);
+  submit();assert.equal(controls.messageOutput.value,original);assert.equal(confirmations,1);
+  let prevented=false;controls.messageForm.handlers.reset({preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(controls.messageOutput.value,original);
+  accept=true;submit();assert.match(controls.messageOutput.value,/Objet :/);assert.match(controls.messageOutput.value,/Atelier des Cycles/);
+  controls.messageCase.value='commerce';controls.loadMessageCase.handlers.click();submit();assert.match(controls.messageOutput.value,/Librairie des Rives/);assert.doesNotMatch(controls.messageOutput.value,/Objet :/);
+  controls.messageCase.value='consultant';controls.loadMessageCase.handlers.click();submit();assert.match(controls.messageOutput.value,/Studio Cap/);assert.match(controls.messageOutput.value,/Notre objectif/);
+  const before=controls.messageOutput.value;controls.offer.value='a'.repeat(161);submit();assert.equal(controls.messageOutput.value,before);assert.match(controls.messageStatus.textContent,/Complétez/);
+  assert.match(html,/<fieldset id="messageFields"[^>]+disabled>/);
+  assert.doesNotMatch(html,/<(?:input|select)[^>]+name="(?:business|audience|offer|benefit|cta|channel|tone)"/);
 });

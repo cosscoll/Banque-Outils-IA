@@ -158,3 +158,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **02/11/2026 v1.6** : le guide garde désormais le contexte pendant la session, propose des questions ciblées pour les demandes vagues, explique un conseil précédent et distingue achat de pack et paiement à intégrer dans un site. Aucun LLM externe ni paiement.
 
 - **03/11/2026 v1.7** : chatbot à génération par vrai modèle de langage via endpoint serveur Vercel, fin des réponses à mots-clés ; aucune vente ouverte. Activation réelle subordonnée à la validation du modèle et du déploiement.
+
+- **01/12/2026 — extension Rédaction (R-02/R-06/R-07)** : la PR #20 a passé les contrôles Node et Chromium puis a été fusionnée. Le nouveau lot ajoute un parcours d'initiation, trois cas fictifs, une protection des brouillons édités, une checklist interactive et une recette de confidentialité sans JavaScript. Voir annexe E. Les contrôles et la publication du nouveau lot doivent être vérifiés au SHA exact ; le ZIP privé, la validation humaine et le commerce restent distincts.
