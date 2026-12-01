@@ -132,3 +132,18 @@ Le ZIP premium **ne doit jamais** être placé dans GitHub Pages, même avec une
 **P0-1** fermer DEF-R-01 à 04 avec preuves CI + recette navigateur ; **P0-2** finaliser le guide et les cas, puis relecture qualité ; **P0-3** assembler les fichiers dans Drive privé ; **P0-4** tests novices et vrais appareils ; **P0-5** audit de licence et manifeste ; **P1** étude de prix et vente future, seulement après approbation.
 
 **Décisions en attente** : licence client, durée du support, politique des mises à jour, hébergement commercial et prix. Ces questions n'empêchent pas de construire un pack privé vérifiable.
+
+## E.10. Extension de la recette du démonstrateur — 01/12/2026
+
+| ID | Critère | Acceptation |
+|---|---|---|
+| RT-18 | Sélection des trois cas fictifs | Chaque cas renseigne les cinq champs, canal et ton ; aucun envoi ni changement du brouillon existant |
+| RT-19 | Protection du travail édité | Générer ou réinitialiser demande confirmation si le brouillon non vide a été modifié ; annuler conserve exactement le texte |
+| RT-20 | Relecture interactive | 5 points, compteur et réinitialisation lors de la modification du résultat ; aucune prétention de conformité automatique |
+| RT-21 | Sans JavaScript | Champ et soumission désactivés ; aucun champ de contexte n'a d'attribut name qui serait transmis par une soumission native |
+| RT-22 | Export réel | Téléchargement TXT, contenu UTF-8 strictement égal au brouillon édité |
+| RT-23 | Réseau interrompu | Génération locale possible après chargement de la page |
+| RT-24 | Saisie libre | Une phrase commençant par un article n'est pas concaténée avec « propose » ; champ libre conservé sous une étiquette neutre |
+| RT-25 | Longueur | Saisie programmatique hors limite rejetée sans écraser le résultat |
+
+Le guide intégré est un aperçu gratuit, pas le guide premium final. Pour les trois tests externes, distribuer une consigne différente par participant : P01 atelier de cycles/e-mail ; P02 librairie/post ; P03 consultant/page web. Observer sans intervention : charger ou saisir un cas, générer, modifier, relire, exporter, expliquer que le texte n'est pas vérifié ni envoyé. Consigner assistance, erreur, navigateur, réussite et correction. N'inscrire aucune donnée identifiante. Les tests de CI ajoutés ne remplacent pas ces trois observations.

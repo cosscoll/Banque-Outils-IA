@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
@@ -84,8 +84,37 @@ try{
   await generator.locator('#channel').selectOption('post');
   await generator.locator('#messageForm button[type="submit"]').click();
   assert.doesNotMatch(await generator.locator('#messageOutput').inputValue(),/Objet :/,'Changement de format');
+  // Three public cases, edited output protection, checklist and byte-exact download.
+  await generator.locator('#messageCase').selectOption('consultant');
+  await generator.locator('#loadMessageCase').click();
+  await generator.locator('#messageForm button[type="submit"]').click();
+  assert.match(await generator.locator('#messageOutput').inputValue(),/Studio Cap/);
+  const review=generator.locator('#reviewChecklist input').first();
+  await review.check();
+  assert.match(await generator.locator('#reviewStatus').innerText(),/1\/5/);
+  const custom='Texte édité : é, œ, 20 €.';
+  await generator.locator('#messageOutput').fill(custom);
+  assert.equal(await review.isChecked(),false);
+  generator.once('dialog',dialog=>dialog.dismiss());
+  await generator.locator('#messageForm button[type="submit"]').click();
+  assert.equal(await generator.locator('#messageOutput').inputValue(),custom,'Annulation conserve le brouillon');
+  const download=generator.waitForEvent('download');
+  await generator.locator('#saveMessage').click();
+  assert.equal(readFileSync(await (await download).path(),'utf8'),custom,'Export UTF-8 du brouillon édité');
+  await generator.context().setOffline(true);
+  generator.once('dialog',dialog=>dialog.accept());
+  await generator.locator('#messageForm button[type="submit"]').click();
+  assert.match(await generator.locator('#messageOutput').inputValue(),/Studio Cap/,'Génération après coupure réseau');
+  await generator.context().setOffline(false);
+  await generator.locator('#guide summary').click();
+  assert.equal(await generator.locator('#guide').getAttribute('open'),'');
   await generator.screenshot({path:join(evidence,'outil-messages-mobile.png'),fullPage:true});
-  console.log('PASS générateur de messages interactif mobile');
+  console.log('PASS générateur de messages interactif mobile, protection brouillon, checklist, export UTF-8, hors ligne');
+  const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:800}});
+  await open(nojs,'outils/assistant-messages.html');
+  assert.equal(await nojs.locator('#business').isDisabled(),true,'Sans JavaScript : champ bloqué');
+  assert.equal(await nojs.locator('#messageForm button[type="submit"]').isDisabled(),true,'Sans JavaScript : pas de soumission native');
+  await nojs.close();
   await generator.close();
   checked++;
 
