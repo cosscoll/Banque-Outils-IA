@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -190,6 +190,30 @@ try{
     assert.deepEqual(errors,[]);if(width===390||width===1440)await page.screenshot({path:join(evidence,'cadrage-site-'+width+'.png'),fullPage:true});await page.close();checked++;
   }
   const disabledSite=await browser.newPage({javaScriptEnabled:false});await open(disabledSite,'outils/cadrage-site.html');assert.equal(await disabledSite.locator('#site-business').isDisabled(),true);await disabledSite.close();
+
+  // Cartographe du flux: functional routes and exports, not real automations.
+  for(const width of [320,390,768,1440]){
+    const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'pack-automatisation.html');await page.locator('.showroom-case[href$="#cas-devis"]').click();
+    assert.match(await page.locator('#flow-title').inputValue(),/Demande de devis/);
+    const run=()=>page.locator('#flowForm button[type="submit"]').click();
+    await run();assert.equal(await page.locator('#flowOutcome').getAttribute('data-outcome'),'success');
+    assert.equal(await page.locator('#flowTrace li[data-state="simulated"]').count(),1);
+    const json=page.waitForEvent('download');await page.locator('#downloadFlowJson').click();const exported=JSON.parse(readFileSync(await (await json).path(),'utf8'));
+    assert.equal(exported.realAction,false);assert.equal(exported.executable,false);assert.equal(exported.outcome,'success');
+    const md=page.waitForEvent('download');await page.locator('#downloadFlowMd').click();assert.match(readFileSync(await (await md).path(),'utf8'),/Aucune action réelle/);
+    await run();assert.equal(await page.locator('#flowOutcome').getAttribute('data-outcome'),'duplicate');
+    for(const [scenario,approval,expected] of [['missing','accepted','missing'],['condition','accepted','condition'],['duplicate','accepted','duplicate'],['normal','refused','refused'],['normal','timeout','timeout'],['error','accepted','error']]){
+      await page.locator('#flowReference').fill('TEST-'+expected);await page.locator('#flowScenario').selectOption(scenario);await page.locator('#flowApproval').selectOption(approval);
+      assert.equal(await page.locator('#downloadFlowJson').isDisabled(),true);
+      await run();assert.equal(await page.locator('#flowOutcome').getAttribute('data-outcome'),expected);assert.equal(await page.locator('#flowTrace li[data-state="simulated"]').count(),0);
+    }
+    await page.locator('#flow-draft').fill('<img src=x onerror=alert(1)>');await page.locator('#flowScenario').selectOption('normal');await page.locator('#flowApproval').selectOption('accepted');await run();
+    assert.equal(await page.locator('#flowTrace img').count(),0);assert.match(await page.locator('#flowTrace').innerText(),/<img src=x/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4,'Flux sans débordement '+width);assert.deepEqual(errors,[]);
+    if(width===390||width===1440)await page.screenshot({path:join(evidence,'cartographe-flux-'+width+'.png'),fullPage:true});await page.close();checked++;
+  }
+  const noFlow=await browser.newPage({javaScriptEnabled:false});await open(noFlow,'outils/cartographe-flux.html');assert.equal(await noFlow.locator('#flow-title').isDisabled(),true);await noFlow.close();
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
