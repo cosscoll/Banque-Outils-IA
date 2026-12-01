@@ -46,13 +46,19 @@
   function mayReplace(){
     return !edited||!output.value.trim()||window.confirm('Votre brouillon a été modifié. Voulez-vous vraiment le remplacer ? Copiez ou téléchargez-le avant si nécessaire.');
   }
+  function loadCase(key){
+    if(!Object.prototype.hasOwnProperty.call(cases,key))return false;
+    caseSelect.value=key;
+    Object.entries(cases[key]).forEach(([id,text])=>{document.getElementById(id).value=text;});
+    status.textContent='Exemple fictif chargé. '+(output.value.trim()?'Votre brouillon est conservé. ':'')+'Cliquez sur « Créer mon brouillon » pour générer le texte.';
+    return true;
+  }
   if(caseButton&&caseSelect){
-    caseButton.addEventListener('click',()=>{
-      if(!Object.prototype.hasOwnProperty.call(cases,caseSelect.value))return;
-      const example=cases[caseSelect.value];
-      Object.entries(example).forEach(([id,text])=>{document.getElementById(id).value=text;});
-      status.textContent='Exemple fictif chargé. '+(output.value.trim()?'Votre brouillon est conservé. ':'')+'Cliquez sur « Créer mon brouillon » pour générer le texte.';
-    });
+    caseButton.addEventListener('click',()=>loadCase(caseSelect.value));
+    // Only the three fixed public case IDs are read; no arbitrary URL content is reflected.
+    const hash=typeof window!=='undefined'&&window.location?window.location.hash:'';
+    const match=/^#cas-(artisan|commerce|consultant)$/.exec(hash);
+    if(match)loadCase(match[1]);
   }
   const introductions={
     pro:'Nous vous présentons notre offre.',
