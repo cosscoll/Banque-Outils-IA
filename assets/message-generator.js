@@ -9,8 +9,17 @@
   const copy=document.getElementById('copyMessage');
   const save=document.getElementById('saveMessage');
   const value=id=>document.getElementById(id).value.trim().replace(/\s+/g,' ');
-  const fragment=s=>s.replace(/[.!?;,\s]+$/g,'').trim();
-  const sentence=s=>/[.!?…]$/.test(s.trim())?s.trim():s.trim()+'.';
+  const fragment=s=>s.replace(/[.!?;,:…\s]+$/g,'').trim();
+  const sentence=s=>{
+    const clean=s.trim().replace(/[,;:]+$/,'').trimEnd();
+    return /[.!?…]$/.test(clean)?clean:clean+'.';
+  };
+  const hasContent=s=>/[\p{L}\p{N}]/u.test(s);
+  // Only join an explicitly nominal offer to the company name.
+  // Free-form sentences and bare descriptions are retained under a neutral label.
+  const offerLine=v=>/^(?:un|une|des|du|le|la|les)\s|^l[’']|^de\s+la\s/i.test(v.offer)
+    ?v.business+' propose '+sentence(v.offer)
+    :'Offre : '+sentence(v.offer);
   const upper=s=>s.charAt(0).toLocaleUpperCase('fr')+s.slice(1);
   const validChannel=new Set(['email','post','web']);
   const validTone=new Set(['pro','warm','direct']);
@@ -48,7 +57,7 @@
     if(v.channel==='post'){
       return [
         hooks[v.tone]+' · '+v.business,'',
-        v.business+' propose '+sentence(v.offer),
+        offerLine(v),
         'Public concerné : '+sentence(v.audience),
         'Objectif : '+sentence(v.benefit),'',
         sentence(v.cta)
@@ -57,7 +66,8 @@
     return [
       webHeadings[v.tone],'',
       'Notre objectif : '+sentence(v.benefit),'',
-      v.business+' propose '+sentence(v.offer),
+      'Activité : '+sentence(v.business),'',
+      offerLine(v),
       'Public concerné : '+sentence(v.audience),'',
       sentence(v.cta)
     ].join('\n');
@@ -77,8 +87,8 @@
       offer:value('offer'),benefit:value('benefit'),cta:value('cta'),
       channel:value('channel'),tone:value('tone')
     };
-    if(Object.values(values).some(x=>!x)||!validChannel.has(values.channel)||!validTone.has(values.tone)){
-      status.textContent='Complétez les champs requis et choisissez un format valide.';
+    if(Object.values(values).some(x=>!hasContent(x))||!validChannel.has(values.channel)||!validTone.has(values.tone)){
+      status.textContent='Complétez les champs requis avec du texte ou des chiffres et choisissez un format valide. Le brouillon précédent reste inchangé.';
       return;
     }
     output.value=build(values);

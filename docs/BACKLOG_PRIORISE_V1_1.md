@@ -116,3 +116,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 02/11/2026 v1.1 : exigences fonctionnelles A, produit B, architecture commerciale C, backlog D. Pas de changement du site dans ce lot de documentation.
 - Référence technique conservée : PR #9 et SHA d1f86439.
 - Prochaine réalisation prioritaire après ces spécifications : améliorer le français de l'outil Rédaction, finaliser la banque 01 et tester auprès d'indépendants.
+
+- 01/12/2026 — R-02 : traitement des offres en texte libre et des champs uniquement ponctués, maintien du brouillon existant si la saisie est invalide, exemple explicite dans l'interface et tests de régression ajoutés. Proposition technique en PR ; statut G2/G3 à confirmer séparément. La PR privée de fabrication Rédaction #19 reste distincte ; ni G4 ni G5 acquis.
