@@ -72,6 +72,11 @@ try{
   const initial=await showroom.locator('#demo-result').innerText();
   await showroom.locator('#demo-action').click();
   assert.notEqual(await showroom.locator('#demo-result').innerText(),initial,'Démo change le contenu');
+  assert.equal(await showroom.locator('.showroom-case').count(),3,'Trois exercices publics');
+  await showroom.locator('.showroom-case[href$="#cas-commerce"]').click();
+  assert.match(await showroom.locator('#business').inputValue(),/Librairie des Rives/,'Lien préremplit le cas sans envoi');
+  assert.equal(await showroom.locator('#messageOutput').inputValue(),'');
+  await open(showroom,'pack-redaction.html');
   await showroom.screenshot({path:join(evidence,'showroom-redaction.png'),fullPage:true});
   console.log('PASS showroom interactif');
   await showroom.close();

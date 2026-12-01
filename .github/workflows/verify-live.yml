@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
+      - '*.html'
+      - 'outils/**'
       - 'assets/**'
       - 'scripts/verify-live.mjs'
       - '.github/workflows/verify-live.yml'

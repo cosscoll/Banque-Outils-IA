@@ -200,3 +200,19 @@ test('R-02/R-06/R-07 : exemples, annulation et vérification humaine réinitiali
   assert.match(html,/<fieldset id="messageFields"[^>]+disabled>/);
   assert.doesNotMatch(html,/<(?:input|select)[^>]+name="(?:business|audience|offer|benefit|cta|channel|tone)"/);
 });
+
+
+test('trois liens de cas publics : chargement local par fragment strict, sans génération automatique',()=>{
+  const cases={artisan:['Atelier des Cycles','email'],commerce:['Librairie des Rives','post'],consultant:['Studio Cap','web']};
+  for(const [key,[name,channel]] of Object.entries(cases)){
+    assert.ok(product.includes('href="./outils/assistant-messages.html#cas-'+key+'"'));
+    const nodes={};
+    const make=()=>({value:'',disabled:true,textContent:'',handlers:{},addEventListener(e,fn){this.handlers[e]=fn;},reportValidity(){return true;}});
+    for(const id of ['business','audience','offer','benefit','cta','channel','tone','messageForm','messageOutput','messageStatus','copyMessage','saveMessage','messageCase','loadMessageCase','messageFields'])nodes[id]=make();
+    vm.runInNewContext(script,{document:{getElementById:id=>nodes[id]},window:{location:{hash:'#cas-'+key}}});
+    assert.ok(nodes.business.value.includes(name));assert.equal(nodes.channel.value,channel);assert.equal(nodes.messageOutput.value,'');assert.equal(nodes.copyMessage.disabled,true);
+    nodes.business.value='Valeur personnelle';
+    vm.runInNewContext(script,{document:{getElementById:id=>nodes[id]},window:{location:{hash:'#cas-<script>'}}});
+    assert.equal(nodes.business.value,'Valeur personnelle');
+  }
+});
