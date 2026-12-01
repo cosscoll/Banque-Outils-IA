@@ -149,3 +149,6 @@ Le démonstrateur gratuit Cadrage Site V1 couvre une arborescence de sections mo
 
 ### Mise à jour A — 01/12/2026
 Le Cartographe du flux V1 propose trois plans fictifs modifiables, des hypothèses explicites, un journal des étapes et des exports documentaires. Le refus, le délai, l'entrée manquante, la condition, le doublon et l'erreur arrêtent le traitement ; un succès n'est jamais une action réelle. Voir [annexe L](./RECETTE_CARTOGRAPHE_FLUX_V1.md). La bibliothèque privée A-02 et la recette terrain restent distinctes.
+
+### Mise à jour V — 01/12/2026
+Brief Visuel V1 couvre quatre formats numériques, trois styles, trois cas fictifs, couleurs hexadécimales via sélecteur et export SVG/PNG/Markdown. Le contrôle de contraste est limité aux couleurs du gabarit ; vérifier la lisibilité et les droits avant diffusion. Voir [annexe M](./RECETTE_BRIEF_VISUEL_V1.md). La bibliothèque premium et la recette terrain restent distinctes.

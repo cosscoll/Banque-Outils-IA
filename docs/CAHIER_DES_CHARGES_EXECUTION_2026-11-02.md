@@ -168,3 +168,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **01/12/2026 — Cadrage Site V1** : premier démonstrateur de la banque Sites web, trois cas fictifs, arborescence/checklist Markdown et prototype HTML autonome. Voir [annexe K](./RECETTE_CADRAGE_SITE_V1.md). Pas de produit premium commercialisé, ni hébergement automatique.
 
 - **01/12/2026 — Automatisation V1** : démonstrateur Cartographe du flux, simulations avec approbation et blocages, exports Markdown/JSON non exécutables. Voir [annexe L](./RECETTE_CARTOGRAPHE_FLUX_V1.md). Aucune automatisation réelle, ni collecte, paiement ou connecteur activé.
+
+- **01/12/2026 — Design & visuels V1** : démonstrateur Brief Visuel, compositions originales, contrôle du contraste et exports SVG/PNG/Markdown. Voir [annexe M](./RECETTE_BRIEF_VISUEL_V1.md). Aucun modèle génératif, vente ou ressource externe activé.
