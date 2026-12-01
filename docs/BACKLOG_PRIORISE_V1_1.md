@@ -128,3 +128,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 01/12/2026 — W-01 : démonstrateur Cadrage Site V1 développé, plan Markdown et prototype monopage HTML autonome, trois cas, trois objectifs, trois thèmes, contrôle de saisies, aperçu isolé et tests. Voir annexe K. W-02 (10 gabarits + 3 cas premium), recette humaine et droits non acquis. CI et publication à confirmer sur SHA exact.
 
 - 01/12/2026 — A-01 : Cartographe du flux V1, 3 cas, 45 combinaisons, contrôle humain, refus, délai, doublons, erreur et export documentaire. Historique fictif en mémoire et aucune action réelle. CI/production à vérifier sur SHA exact ; A-02, tests terrain et G4/G5 distincts. Voir annexe L.
+
+- 01/12/2026 — V-01 : Brief Visuel V1, quatre formats, trois styles, trois cas, contraste et marges, SVG éditable/PNG/Markdown. Voir annexe M ; CI et production à vérifier, bibliothèque premium et validation humaine distinctes.

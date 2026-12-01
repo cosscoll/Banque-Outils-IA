@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -214,6 +214,31 @@ try{
     if(width===390||width===1440)await page.screenshot({path:join(evidence,'cartographe-flux-'+width+'.png'),fullPage:true});await page.close();checked++;
   }
   const noFlow=await browser.newPage({javaScriptEnabled:false});await open(noFlow,'outils/cartographe-flux.html');assert.equal(await noFlow.locator('#flow-title').isDisabled(),true);await noFlow.close();
+
+  // Brief Visuel — four sizes, real image and brief downloads.
+  for(const width of [320,390,768,1440]){
+    const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'pack-visuel.html');await page.locator('.showroom-case[href$="#cas-menu"]').click();
+    assert.equal(await page.locator('#visual-title').inputValue(),'La carte du jour');
+    const run=()=>page.locator('#visualForm button[type="submit"]').click();
+    for(const [format,w,h] of [['post',1080,1080],['affiche',1080,1350],['banniere',1600,600],['miniature',1280,720]]){
+      await page.locator('#visual-format').selectOption(format);await run();
+      await page.waitForFunction(()=>document.querySelector('#visualPreview').naturalWidth>0);
+      assert.equal(await page.locator('#visualPreview').evaluate(n=>n.naturalWidth),w);
+      assert.equal(await page.locator('#visualPreview').evaluate(n=>n.naturalHeight),h);
+      const d=page.waitForEvent('download');await page.locator('#downloadVisualSvg').click();const svg=readFileSync(await (await d).path(),'utf8');
+      assert.ok(svg.includes('width="'+w+'" height="'+h+'"'));assert.match(svg,/La carte du jour/);assert.doesNotMatch(svg,/<script|<foreignObject|<image/);
+    }
+    const png=page.waitForEvent('download');await page.locator('#downloadVisualPng').click();const bytes=readFileSync(await (await png).path());assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(bytes.readUInt32BE(16),1280);assert.equal(bytes.readUInt32BE(20),720);
+    const md=page.waitForEvent('download');await page.locator('#downloadVisualMd').click();assert.match(readFileSync(await (await md).path(),'utf8'),/Checklist|Avant diffusion/);
+    await page.locator('#visual-foreground').fill('#f2f5ec');await run();assert.match(await page.locator('#visualStatus').innerText(),/Contraste/);assert.equal(await page.locator('#downloadVisualSvg').isDisabled(),true);
+    await page.locator('#visual-foreground').fill('#25382e');await page.locator('#visual-title').fill('<script>alert(1)</script>');await run();await page.waitForFunction(()=>document.querySelector('#visualPreview').naturalWidth>0);
+    const safe=page.waitForEvent('download');await page.locator('#downloadVisualSvg').click();const s=readFileSync(await (await safe).path(),'utf8');assert.doesNotMatch(s,/<script/);assert.match(s,/&lt;/);
+    await page.locator('#visual-title').fill('Une nouvelle sélection');assert.equal(await page.locator('#downloadVisualSvg').isDisabled(),true);await run();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4,'Visuel sans débordement '+width);assert.deepEqual(errors,[]);
+    if(width===390||width===1440)await page.screenshot({path:join(evidence,'brief-visuel-'+width+'.png'),fullPage:true});await page.close();checked++;
+  }
+  const noVisual=await browser.newPage({javaScriptEnabled:false});await open(noVisual,'outils/brief-visuel.html');assert.equal(await noVisual.locator('#visual-title').isDisabled(),true);await noVisual.close();
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
