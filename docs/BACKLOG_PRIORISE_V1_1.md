@@ -134,3 +134,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 01/12/2026 — M-01 : Storyboard V1, trois cas, trois cibles, deux orientations, plans éditables, chronologie et alertes, export CSV/TXT/SRT. Voir annexe N ; CI/production et kit privé M-02 distincts.
 
 - 02/12/2026 — Q-01 : Matrice de sources V1, trois dossiers fictifs, trois critères normalisés, deux à trois options, alertes et export CSV/Markdown. Données absentes indéterminées. Voir annexe O ; CI et production à confirmer, Q-02 distinct.
+
+- 02/12/2026 — SOC-04/SOC-05 partiels : annexe P, accès direct gratuit sur les six cartes, guide commun et navigation résultat/paramètres par focus clavier. Tests 18 cas et recette publique étendue. Appareils physiques, audit d'accessibilité complet et G4/G5 restent ouverts.
