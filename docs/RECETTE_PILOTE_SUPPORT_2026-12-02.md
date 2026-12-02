@@ -15,3 +15,5 @@ Préparer 18 observations, sans données personnelles, sur les six kits déjà i
 
 ## Décisions bloquantes
 Identité du vendeur, canal privé, finalités et conservation des données, droits des fichiers, fiscalité, prix, plateforme et conditions d'achat doivent être validés avant G5. G4 nécessite les essais de débutants et les droits. Le laboratoire de livraison reste hors production. Ne jamais collecter de coordonnées de paiement ou ouvrir de transaction sur Pages.
+
+Correction issue de la CI : Yahya injectait un formulaire global sur Contact. Retiré de cette page uniquement ; la navigation et Yahya sur les autres pages sont conservés. Le test vérifie l'absence de formulaire après exécution des scripts, pas seulement dans le HTML source.
