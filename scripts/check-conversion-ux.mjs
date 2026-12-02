@@ -154,16 +154,15 @@ check('Six distinct showrooms connect to the product hub and remain honest about
  assert.ok(js.includes("scene.addEventListener('pointermove'"));
  assert.ok(js.includes("demo.addEventListener('click'"));
 });
-check('Contact preserves a functioning and honest public GitHub draft',()=>{
+check('Contact provides local help without sending text to public GitHub',()=>{
  const contact=html.get('contact.html');
  assert.match(contact,/canal public provisoire/i);
- assert.match(contact,/id="publicContactForm"/);
+ assert.match(contact,/id="supportFields" disabled/);
  assert.ok(contact.includes('github.com/cosscoll/Banque-Outils-IA/issues/new'));
  assert.match(contact,/aucun message n'est envoyé depuis cette page/i);
- const form=read('assets/contact-public.js');
- assert.ok(form.includes("form.addEventListener('submit'"));
- assert.ok(form.includes("dest.searchParams.set('title'"));
- assert.ok(form.includes("dest.searchParams.set('body'"));
+ assert.doesNotMatch(contact,/<form\b|<textarea\b|<input\b/);
+ const guide=read('assets/contact-public.js');
+ assert.doesNotMatch(guide,/searchParams|location\.assign|fetch\(|XMLHttpRequest/);
 });
 check('Progressive disclosure prevents information overload without removing content',()=>{
  const catalog=html.get('catalogue.html');

@@ -180,3 +180,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **02/12/2026 — Préparation livraison** : [annexe Q](./RECETTE_PREPARATION_LIVRAISON_2026-12-02.md). Parcours prévu expliqué, laboratoire local sur fichiers fictifs. Aucun service de vente ou de livraison réel ; G4/G5 non atteints.
 
 - **02/12/2026 — Offres candidates** : [annexe R](./RECETTE_OFFRES_CANDIDATS_2026-12-02.md), inventaires factuels des six candidats, formats, prérequis et limites. Tarifs de test internes uniquement, aucune ouverture commerciale.
+
+- **02/12/2026 — Aide et pilote** : [annexe S](./RECETTE_PILOTE_SUPPORT_2026-12-02.md). Retrait de la transmission de texte dans les URL GitHub ; guide local, dossier pilote privé distinct. Aucune sollicitation ou vente.
