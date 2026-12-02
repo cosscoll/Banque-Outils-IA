@@ -1,5 +1,5 @@
 # Banque Outils IA — cahier des charges de référence
-**Version 1.7 — 03 novembre 2026** · Statut : **vitrine opérationnelle, produits en préparation, aucune vente ouverte**.
+**Version 1.7 — 03 novembre 2026 ; état d'exécution actualisé le 02 décembre 2026** · Statut : **vitrine opérationnelle, produits en préparation, aucune vente ouverte**.
 
 > Ce document est la **source de vérité du périmètre et des décisions**. Les annexes A à J détaillent les exigences, les six banques, le commerce et l'ordre de production. Une ligne « spécifiée » ne signifie pas « développée » ; une CI verte ne signifie pas « produit prêt à vendre ».
 
@@ -8,7 +8,7 @@
 
 **Client prioritaire** : entrepreneurs, artisans et TPE souvent peu à l'aise avec les outils numériques. La promesse porte sur **un livrable vérifiable**, pas sur « l'IA fait tout à votre place ».
 
-**Le site existe** : design Obscure Pop validé, navigation Accueil / Produit / Contact, cinq cartes animées en CSS 3D, six pages produit distinctes, catalogue public de 18 services, méthodes d'initiation et premier générateur gratuit de textes locaux.
+**Le site existe** : design Obscure Pop validé, navigation Accueil / Produit / Contact, cinq cartes animées en CSS 3D, six pages produit distinctes, catalogue public de 18 services, méthodes d'initiation et six démonstrateurs locaux gratuits.
 
 **Ce qui ne peut pas être vendu maintenant** : six ZIP commerciaux complets, droits de redistribution vérifiés, prix, boutique conforme, livraison sécurisée, SAV et documents juridiques ne sont **pas** achevés. Ne pas afficher de bouton achat actif.
 
@@ -37,26 +37,22 @@
 
 **Communication** : français simple, pas de bloc surchargé, pas de faux avis, preuve inventée ni de promesse de résultat non testée. Une démonstration locale doit être explicitement identifiée.
 
-## 2. État vérifié et preuves à date
-Base : dépôt cosscoll/Banque-Outils-IA, branche main au SHA **d1f86439cfff5bf85a652241357c915481ba2654**, issu de PR #9 fusionnée le 02/11/2026.
+## 2. État vérifié et preuves à date — 02/12/2026
+Base : main **7af9f1f9025924c0e1e898819eca7dac31951ec6**, PR #31. [Recette publique](https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46841300167) : success, Public deployment: VERIFIED [].
 
-| Sujet | État au 02/11 | Preuve / limite |
+| Sujet | État | Limite |
 |---|---|---|
-| HTML/CSS du site, Obscure Pop, navigation | Publié | Fichiers main, Pages |
-| Catalogue de 18 ressources + filtres | Testé en CI | Ne signifie pas actualisation des tarifs tiers |
-| Six pages showroom | Testées en CI | Aucune des six n'est vendue |
-| Outil gratuit Rédaction | Publié et testé sur Chromium | Génération locale, copie et export ; relecture linguistique non achevée |
-| CI Node « Verify public preview » | **Succès** | Workflow GitHub sur SHA d1f86439 |
-| QA navigateur de PR | **Succès** | Chromium desktop/mobile sur SHA 208fe4d4611a5deafd04d88f41085352d7683512 |
-| GitHub Pages « build and deployment » | **Succès** | Workflow GitHub sur SHA d1f86439 |
-| « Verify live website after deployment » | **Succès** | SHA HTML et interactions accueil testés sur bureau/mobile Chromium |
-| 12 modèles + 3 cas Rédaction | Brouillon privé Google Drive | Ni ZIP final ni test terrain |
-| Banques complètes et livraison premium | **À faire** | Pas de paquet final, pas de vente |
-| Contact confidentiel pour prospects | **À faire** | Parcours actuel GitHub Issues non adapté |
-| Recette Safari iOS / vrai Android / performance terrain | **À faire** | Les tests Chromium ne suffisent pas |
-| Juridique, fiscal, prix et plateforme de vente | **Bloqué avant lancement** | Nécessite informations réelles et décisions |
+| Vitrine, six showrooms, navigation | Publiés/testés Chromium | appareils physiques restant |
+| Six outils gratuits, 18 cas | Publiés et vérifiés | modèles/calculs locaux, pas LLM |
+| Six candidats privés | 169 fichiers, 62 modèles, 18 cas contrôlés techniquement | 0/18 essais réels, droits/support non validés |
+| Contact | Aide locale #31 publiée | canal privé absent |
+| Yahya | Interface et contrat simulé | fournisseur réel non validé, activation interdite sans accord |
+| Livraison | Laboratoire fictif, 15 scénarios | intégration réelle non réalisée |
+| Économie | Neuf hypothèses, simulateur privé | prix/frais/volumes non validés |
+| Paiement, fiscalité, juridique | Bloqués | décisions et preuves réelles |
+| G4/G5 | 0/6 | aucune vente |
 
-Liens de vérification : [PR #9](https://github.com/cosscoll/Banque-Outils-IA/pull/9), [GitHub Actions](https://github.com/cosscoll/Banque-Outils-IA/actions), [site actuel](https://cosscoll.github.io/Banque-Outils-IA/).
+Le référentiel historique du 02/11 reste dans l'historique Git. Le nouveau lot d'audit est documenté séparément ; aucune publication anticipée annoncée.
 
 ## 3. Cible, besoins et parcours à livrer
 **Persona principal** : indépendant, artisan ou responsable de petite équipe avec un besoin concret et peu de temps pour comparer les outils.
@@ -80,12 +76,12 @@ Les trois supports du Showroom (« Guide / Exemples / Contrôle ») servent à e
 
 | Banque | Production concrète attendue | État |
 |---|---|---|
-| 01 Rédaction | Assistant de messages, 12 gabarits, 3 cas, guide et relecture | **Partiel**, outil public + brouillons privés |
-| 02 Design & visuels | Brief graphique, SVG/HTML éditable, modèles et contrôle licences | Spécifié |
-| 03 Sites web & prototypes | Assistant arborescence + prototype statique exportable | Spécifié |
-| 04 Vidéo & audio | Storyboard local, script et planning export CSV/TXT | Spécifié |
-| 05 Première automatisation | Cartographe de flux, simulation locale sans action externe | Spécifié |
-| 06 Recherche & analyse | Matrice sources/date/fiabilité et note de décision traçable | Spécifié |
+| 01 Rédaction | Assistant de messages, 12 gabarits, 3 cas, guide et relecture | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
+| 02 Design & visuels | Brief graphique, SVG/HTML éditable, modèles et contrôle licences | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
+| 03 Sites web & prototypes | Assistant arborescence + prototype statique exportable | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
+| 04 Vidéo & audio | Storyboard local, script et planning export CSV/TXT | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
+| 05 Première automatisation | Cartographe de flux, simulation locale sans action externe | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
+| 06 Recherche & analyse | Matrice sources/date/fiabilité et note de décision traçable | Démo vérifiée, candidat privé testé techniquement ; G4 restant |
 
 Consulter les critères détaillés, entrées, sorties, cas d'erreur et format des fichiers dans l'annexe B.
 
@@ -182,3 +178,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **02/12/2026 — Offres candidates** : [annexe R](./RECETTE_OFFRES_CANDIDATS_2026-12-02.md), inventaires factuels des six candidats, formats, prérequis et limites. Tarifs de test internes uniquement, aucune ouverture commerciale.
 
 - **02/12/2026 — Aide et pilote** : [annexe S](./RECETTE_PILOTE_SUPPORT_2026-12-02.md). Retrait de la transmission de texte dans les URL GitHub ; guide local, dossier pilote privé distinct. Aucune sollicitation ou vente.
+
+- **02/12/2026 — Audit d'exécution** : [annexe T](./AUDIT_FINAL_CAHIER_2026-12-02.md). Tableau des exigences, statuts actualisés et corrections Yahya. Recette du lot distincte ; aucune activation de service ni vente.

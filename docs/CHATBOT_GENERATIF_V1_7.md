@@ -36,3 +36,6 @@ Le site actuel est statique : une fonction serveur est nécessaire. Activer un b
 
 ## État d'activation au 03/11/2026
 Le test Vercel réel sur déploiement protégé a renvoyé HTTP 403 avec le code customer_verification_required : Vercel exige une carte bancaire pour activer même les crédits gratuits AI Gateway. Aucun moyen de paiement n'a été ajouté. L'API comporte donc une porte de sécurité BANQUE_CHAT_ENABLED désactivée par défaut. Elle ne peut répondre avec un LLM tant que l'utilisateur n'a pas validé le fournisseur et que ce paramètre n'a pas été activé. La fonction utilise le header runtime x-vercel-oidc-token de Vercel (plutôt qu'une variable d'environnement absente) lorsque l'activation sera autorisée. Les coûts potentiels du modèle/hébergement nécessitent un plafond budgétaire.
+
+## Audit du 02/12/2026
+Yahya : prompt mis à jour avec les six démonstrateurs locaux, liste de produits limitée aux propriétés propres, annulation isolée par requête et suppression du dialogue local au retrait d'accord. Aucun appel de disponibilité au simple affichage ; seule une demande consentie déclenche un POST. Le nom est affiché comme assistant IA. Tests simulés ; aucun appel réel au fournisseur ni activation ou déploiement serveur vérifié. Le modèle et l'intégration restent à valider avant production.

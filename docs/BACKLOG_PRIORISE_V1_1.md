@@ -9,77 +9,73 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - **P0** nécessaire à la qualité/sécurité du lot immédiatement prioritaire ; **P1** avant vente ; **P2** amélioration après preuve de valeur.
 - Taille **S/M/L** = estimation comparative, jamais délai contractuel, coût ni consommation de quota.
 
-## D.2. Référence technique actuelle
-- Main à l'ouverture de ce document : d1f86439cfff5bf85a652241357c915481ba2654 (fusion PR #9 du 02/11/2026).
-- Workflow Node « Verify public preview » : **success** sur ce SHA.
-- « Verify live website after deployment » : **success** sur ce SHA, contrôles Chromium bureau/mobile du HTML et des interactions du héros.
-- « pages build and deployment » : **success** sur ce SHA.
-- Workflow QA navigateur de PR : **success** sur SHA 208fe4d4611a5deafd04d88f41085352d7683512.
-- Aucune preuve de tests physiques sur iOS/Android, de consultation réellement indépendante ni de qualité éditoriale finale du premier outil.
-- Outil public : /outils/assistant-messages.html ; 12 modèles + trois cas de rédaction en **brouillon privé** Drive. Les cinq autres outils de banque n'existent pas encore comme produits complets.
+## D.2. Référence technique vérifiée au 02/12/2026
+- Main 7af9f1f9025924c0e1e898819eca7dac31951ec6 (PR #31). Node et Chromium PR réussis ; Pages et recette publique [46841300167](https://github.com/cosscoll/Banque-Outils-IA/actions/runs/46841300167) réussis. Six démonstrateurs et centre d'aide vérifiés.
+- Six candidats privés : 169 fichiers, 62 modèles principaux, 18 cas ; contrôles techniques réalisés aux sprints précédents. 0/18 observations humaines ; aucun G4/G5.
+- États ci-dessous actualisés sur cette référence, hors nouveau lot d'audit en recette. Les journaux historiques sont conservés.
 
 ## D.3. Backlog priorisé — livrables et critères concrets
 
 ### Lot L0 — fiabilité du socle et premier outil
 | ID | Priorité / taille | Tâche | Critère de réussite | Preuve / état |
 |---|---|---|---|---|
-| SOC-01 | P0/S | Tests Node cohérents avec Obscure Pop | Catalogue, 5 cartes, 6 showrooms, menu et outil testés | **Vérifié automatiquement**, PR #9 |
-| SOC-02 | P0/M | QA navigateur responsive sur site courant | Rendu + parcours desktop/mobile automatisés | **Vérifié en CI**, vrai appareil à faire |
-| SOC-03 | P0/S | Vérifier livraison main→Pages | SHA public conforme, build et HTTP/interaction vérifiés | **Vérifié** pour SHA d1f86439 |
-| SOC-04 | P0/M | Revue manuelle iOS/Android + clavier | 320/390/768/1440, Safari iOS/Chrome Android, focus, overflow, animations | **À faire** |
-| SOC-05 | P0/M | Audit temps de chargement et accessibilité | Mesures lab/terrain si possibles, anomalies priorisées | **À faire** |
-| R-01 | P0/S | Outil de rédaction local public | 3 canaux, 3 tons, édition, copie/export, champs validés, aucune API | **Version publiée : génération/copie/export ; édition et 20 cas complémentaires proposés en PR** |
-| R-02 | P0/M | Corriger qualité grammaticale du moteur | 20 entrées fictives couvrant articles, élisions, pronoms, ponctuation | **Code + 20 cas automatisés proposés en PR ; recette humaine reste à faire** |
-| R-03 | P0/M | Recette de novices | 3 indépendants sans aide obtiennent un résultat pertinent et expliquent ses limites | **À faire**, dépend de R-02 |
-| R-04 | P0/M | Inventaire des 12 modèles privés | Chaque modèle a usage, champs, exemple et contrôle, aucun fait inventé | **Partiel** : brouillon Drive |
-| R-05 | P0/M | Trois cas pratiques finalisés | Contexte→entrée→brouillon→relecture→sortie pour chacun | **Partiel** : cas fictifs brouillons |
+| SOC-01 | P0/S | Tests Node cohérents avec Obscure Pop | Catalogue, 5 cartes, 6 showrooms, menu et outil testés | Vérifié : tests Node récurrents |
+| SOC-02 | P0/M | QA navigateur responsive sur site courant | Rendu + parcours desktop/mobile automatisés | Vérifié Chromium ; appareils physiques à faire |
+| SOC-03 | P0/S | Vérifier livraison main→Pages | SHA public conforme, build et HTTP/interaction vérifiés | Vérifié #31 : 46841300167 |
+| SOC-04 | P0/M | Revue manuelle iOS/Android + clavier | 320/390/768/1440, Safari iOS/Chrome Android, focus, overflow, animations | Partiel : focus et largeurs automatisés ; iOS/Android réels à faire |
+| SOC-05 | P0/M | Audit temps de chargement et accessibilité | Mesures lab/terrain si possibles, anomalies priorisées | Partiel : overflow et focus ; audit AA/performance terrain restant |
+| R-01 | P0/S | Outil de rédaction local public | 3 canaux, 3 tons, édition, copie/export, champs validés, aucune API | Vérifié démo : PR #20–22 et recettes suivantes |
+| R-02 | P0/M | Corriger qualité grammaticale du moteur | 20 entrées fictives couvrant articles, élisions, pronoms, ponctuation | Vérifié automatiquement ; relecture humaine restante |
+| R-03 | P0/M | Recette de novices | 3 indépendants sans aide obtiennent un résultat pertinent et expliquent ses limites | Bloqué : 0/3 novices |
+| R-04 | P0/M | Inventaire des 12 modèles privés | Chaque modèle a usage, champs, exemple et contrôle, aucun fait inventé | Candidat V0.4 : 12 modèles contrôlés |
+| R-05 | P0/M | Trois cas pratiques finalisés | Contexte→entrée→brouillon→relecture→sortie pour chacun | Candidat V0.4 : 3 cas fictifs contrôlés |
 
 ### Lot L1 — banque Rédaction finie et valeur démontrée
 | ID | Priorité / taille | Tâche | Critère de réussite | État |
 |---|---|---|---|---|
-| R-06 | P0/M | Guide réellement pédagogique | Méthode explicite + instructions bureau/mobile, captures autorisées | À faire |
-| R-07 | P0/S | Checklist métier, prospection et confidentialité | Peut être remplie sans logiciel externe | À faire |
-| R-08 | P0/M | Empaqueter ZIP privé v1 | 8 composants STD-01..08, inventaire, checksum, version et guide | À faire ; dépend R-02..07 |
-| R-09 | P0/M | Recette ZIP hors contexte GitHub | Ouvrir le ZIP sur deux OS et mobile, exports et instructions conformes | À faire |
-| R-10 | P1/M | 5 entretiens sur valeur et prix | Transcription anonymisée, objections, demande et scénarios réels | À faire, sous réserves RGPD |
-| R-11 | P1/S | Fiche produit véridique | Une phrase de valeur, fichiers réels, limites et coûts explicités | À faire ; après ZIP |
-| LIC-01 | P0/M | Registre droits du pack pilote | Pour chaque asset origine/licence/redistribution/notice | À faire ; bloque vente |
+| R-06 | P0/M | Guide réellement pédagogique | Méthode explicite + instructions bureau/mobile, captures autorisées | Guide candidat produit ; recette novice restante |
+| R-07 | P0/S | Checklist métier, prospection et confidentialité | Peut être remplie sans logiciel externe | Checklist candidat et publique testée |
+| R-08 | P0/M | Empaqueter ZIP privé v1 | 8 composants STD-01..08, inventaire, checksum, version et guide | Candidat V0.4, 29 fichiers ; V1 commerciale non acceptée |
+| R-09 | P0/M | Recette ZIP hors contexte GitHub | Ouvrir le ZIP sur deux OS et mobile, exports et instructions conformes | Partiel : Chromium injecté ; OS/mobile réels à faire |
+| R-10 | P1/M | 5 entretiens sur valeur et prix | Transcription anonymisée, objections, demande et scénarios réels | Bloqué : aucun entretien réel |
+| R-11 | P1/S | Fiche produit véridique | Une phrase de valeur, fichiers réels, limites et coûts explicités | Inventaire candidat publié #30 ; fiche commerciale finale non approuvée |
+| LIC-01 | P0/M | Registre droits du pack pilote | Pour chaque asset origine/licence/redistribution/notice | Registre 169 fichiers préparé ; droits non validés |
 
 ### Lot L2 — industrialisation des cinq autres banques
 | ID | Priorité / taille | Tâche | Critère de réussite | État |
 |---|---|---|---|---|
-| W-01 | P1/L | Outil Cadrage Site | Arborescence export Markdown et prototype HTML local accessible | Spécifié, non réalisé |
-| W-02 | P1/M | 10 gabarits + 3 cas Sites | Cas complets, zéro faux avis / zéro secret | Spécifié |
-| A-01 | P1/L | Cartographe et simulateur de flux | Branches approbation/refus/doublon/erreur, zéro action réelle | Spécifié |
-| A-02 | P1/M | 10 workflows pédagogiques + 3 cas | Dépendances et coûts tiers indiqués | Spécifié |
-| V-01 | P1/L | Brief visuel + gabarits éditables | Export original, mobile, droits image/police vérifiés | Spécifié |
-| V-02 | P1/M | 10 modèles + 3 cas Visuel | Variantes accessibles, pas de ressource sans licence | Spécifié |
-| M-01 | P1/L | Storyboard audio/vidéo local | CSV/TXT, durées cohérentes, aucun asset sans autorisation | Spécifié |
-| M-02 | P1/M | 10 scripts + 3 cas Médias | Modes 15/30/60 sec, droits et sous-titres | Spécifié |
-| Q-01 | P1/L | Matrice sources et comparaison | CSV/MD, date/auteur/incertitude, alerte contradiction | Spécifié |
-| Q-02 | P1/M | 10 modèles + 3 cas Recherche | Aucune source fictive présentée comme factuelle | Spécifié |
+| W-01 | P1/L | Outil Cadrage Site | Arborescence export Markdown et prototype HTML local accessible | Vérifié démo #23 |
+| W-02 | P1/M | 10 gabarits + 3 cas Sites | Cas complets, zéro faux avis / zéro secret | Candidat privé 24 fichiers ; G4 restant |
+| A-01 | P1/L | Cartographe et simulateur de flux | Branches approbation/refus/doublon/erreur, zéro action réelle | Vérifié démo #24 |
+| A-02 | P1/M | 10 workflows pédagogiques + 3 cas | Dépendances et coûts tiers indiqués | Candidat privé 23 fichiers ; G4 restant |
+| V-01 | P1/L | Brief visuel + gabarits éditables | Export original, mobile, droits image/police vérifiés | Vérifié démo #25 ; licence commerciale restante |
+| V-02 | P1/M | 10 modèles + 3 cas Visuel | Variantes accessibles, pas de ressource sans licence | Candidat privé 28 fichiers ; G4 restant |
+| M-01 | P1/L | Storyboard audio/vidéo local | CSV/TXT, durées cohérentes, aucun asset sans autorisation | Vérifié démo #26 |
+| M-02 | P1/M | 10 scripts + 3 cas Médias | Modes 15/30/60 sec, droits et sous-titres | Candidat privé 30 fichiers ; G4 restant |
+| Q-01 | P1/L | Matrice sources et comparaison | CSV/MD, date/auteur/incertitude, alerte contradiction | Vérifié démo #27 |
+| Q-02 | P1/M | 10 modèles + 3 cas Recherche | Aucune source fictive présentée comme factuelle | Candidat privé 35 fichiers ; G4 restant |
 
 **Règle d'arbitrage** : aucun outil d'une banque suivante n'est déclaré « terminé » tant que les cas d'erreur, formats d'export, modèles et guide ne sont pas vérifiés. Les ordres de lots sont une proposition de dépendances, pas une activation automatique.
 
 ### Lot L3 — préparation commerciale / décision propriétaire obligatoire
 | ID | Priorité / taille | Tâche | Critère de réussite | État |
 |---|---|---|---|---|
-| MKT-01 | P0/M | Contact privé sans GitHub | Formulaire professionnel fiable et mentions RGPD | Bloqué : canal cible à choisir |
+| MKT-01 | P0/M | Contact privé sans GitHub | Formulaire professionnel fiable et mentions RGPD | Partiel : aide locale #31 ; canal privé bloqué |
 | MKT-02 | P0/M | Plateforme e-commerce compatible | Hébergement principal hors GitHub Pages, coûts et contrat validés | Bloqué : choix/autorisation |
-| LEG-01 | P0/L | Identité vendeur, mentions légales, CGV, rétractation | Documents avec informations réelles et revue professionnelle | Bloqué : données réelles |
-| LEG-02 | P0/M | RGPD et sous-traitants | Registre finalités, durées, droits, DPA/prestataires selon le cas | Bloqué |
-| LEG-03 | P0/M | Fiscalité/taxes/factures | Mécanique TVA/recettes et justificatifs validée par expert compétent | Bloqué |
-| BIZ-01 | P1/M | Tarification pilote | Prix, devise, frais, support, acquisition et retour marché documentés | Prix 29 EUR = hypothèse historique |
-| PAY-01 | P0/L | Checkout, refus, reçu, remboursements | Tests B2C/B2B et erreurs, traitement par fournisseur adapté | Interdit sans autorisation |
-| DEL-01 | P0/L | Livraison numérique sécurisée | Paiement confirmé, accès autorisé, pas de ZIP public, récupération | Interdit sans autorisation |
-| SUP-01 | P1/M | Support acheteur | Canal privé, FAQ et procédure de résolution | À faire |
+| LEG-01 | P0/L | Identité vendeur, mentions légales, CGV, rétractation | Documents avec informations réelles et revue professionnelle | Bloqué : identité et revue professionnelle |
+| LEG-02 | P0/M | RGPD et sous-traitants | Registre finalités, durées, droits, DPA/prestataires selon le cas | Bloqué : contrats, finalités et notices réels |
+| LEG-03 | P0/M | Fiscalité/taxes/factures | Mécanique TVA/recettes et justificatifs validée par expert compétent | Bloqué : fiscalité réelle |
+| BIZ-01 | P1/M | Tarification pilote | Prix, devise, frais, support, acquisition et retour marché documentés | Partiel : 9 hypothèses, simulateur ; prix non approuvés |
+| PAY-01 | P0/L | Checkout, refus, reçu, remboursements | Tests B2C/B2B et erreurs, traitement par fournisseur adapté | Bloqué : fournisseur et autorisation |
+| DEL-01 | P0/L | Livraison numérique sécurisée | Paiement confirmé, accès autorisé, pas de ZIP public, récupération | Partiel : 15 scénarios fictifs ; livraison réelle bloquée |
+| SUP-01 | P1/M | Support acheteur | Canal privé, FAQ et procédure de résolution | Partiel : procédures et aide ; canal privé non configuré |
 
 ### Lot L4 — améliorations uniquement si pilote concluant
 | ID | Priorité / taille | Tâche | Critère de réussite | État |
 |---|---|---|---|---|
-| DATA-01 | P2/M | Tableau de pilotage commercial | Intérêts qualifiés, commandes réelles, coûts, qualité support | À faire |
-| UX-02 | P2/M | Améliorer onboarding guidé | Tests novices et preuve d'amélioration, sans surcharge | À faire |
-| PROD-07 | P2/L | Révisions des autres packs | Feedback utilisateur et corrections avant multiplication des produits | À faire |
+| DATA-01 | P2/M | Tableau de pilotage commercial | Intérêts qualifiés, commandes réelles, coûts, qualité support | Partiel : grille de décision et économie ; aucune vente observée |
+| UX-02 | P2/M | Améliorer onboarding guidé | Tests novices et preuve d'amélioration, sans surcharge | Partiel : guides et 18 cas ; novices non testés |
+| PROD-07 | P2/L | Révisions des autres packs | Feedback utilisateur et corrections avant multiplication des produits | À faire après retours réels |
 
 ## D.4. Chemin critique et séquence recommandée
 1. **Sans dépendance externe** : SOC-04, SOC-05, R-02, R-04, R-05, R-06, R-07, LIC-01.
@@ -142,3 +138,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 02/12/2026 — BIZ-01/R-11 préparatoires : annexe R, six inventaires candidats (62 modèles, 169 fichiers, 18 cas), formats, prérequis et exclusions ; prix et vente non décidés. Dossier économique privé distinct.
 
 - 02/12/2026 — MKT-01/SUP-01 préparatoires : annexe S, remplacement du formulaire de contact à paramètres publics par une aide locale (36 cas). Canal privé, SAV et autorisation commerciale restent non configurés.
+
+- 02/12/2026 — Annexe T : état des lignes du backlog actualisé sur la PR #31 vérifiée ; nouveau lot Yahya en recette, tests simulés uniquement. G4/G5 non atteints.
