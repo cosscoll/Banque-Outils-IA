@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html','outils/storyboard.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html','outils/storyboard.html','outils/matrice-sources.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -261,6 +261,27 @@ try{
     if(width===390||width===1440)await page.screenshot({path:join(evidence,'storyboard-'+width+'.png'),fullPage:true});await page.close();checked++;
   }
   const noStory=await browser.newPage({javaScriptEnabled:false});await open(noStory,'outils/storyboard.html');assert.equal(await noStory.locator('#story-title').isDisabled(),true);await noStory.close();
+
+  // Matrice de sources: scores, missing data and actual exports.
+  for(const width of [320,390,768,1440]){
+    const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'pack-recherche-analyse.html');await page.locator('.showroom-case[href$="#cas-prestataires"]').click();
+    const run=()=>page.locator('#matrixForm button[type="submit"]').click();await run();
+    assert.match(await page.locator('#matrixResults').innerText(),/3\.90 \/ 5/);
+    assert.match(await page.locator('#matrixAlerts').innerText(),/date manquant/);
+    for(const [id,pattern] of [['matrixCsv',/Évaluation/],['matrixMd',/Historique des sources/]]){
+      const d=page.waitForEvent('download');await page.locator('#'+id).click();assert.match(readFileSync(await (await d).path(),'utf8'),pattern);
+    }
+    await page.locator('#rating-0-0-score').fill('');assert.equal(await page.locator('#matrixCsv').isDisabled(),true);await run();
+    assert.match(await page.locator('#matrixSummary').innerText(),/aucun classement/);assert.match(await page.locator('#matrixResults').innerText(),/Indéterminé/);
+    await page.locator('#rating-0-0-score').fill('0');await run();assert.match(await page.locator('#matrixResults').innerText(),/2\.30 \/ 5/);
+    await page.locator('#matrix-contradiction').selectOption('unresolved');await run();assert.match(await page.locator('#matrixAlerts').innerText(),/Contradiction non résolue/);
+    await page.locator('#matrixThird').check();assert.equal(await page.locator('#option-2-name').isEnabled(),true);await page.locator('#matrixThird').uncheck();
+    await page.locator('#option-0-name').fill('<img src=x onerror=alert(1)>');await run();assert.equal(await page.locator('#matrixResults img').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4,'Matrice sans débordement '+width);assert.deepEqual(errors,[]);
+    if(width===390||width===1440)await page.screenshot({path:join(evidence,'matrice-sources-'+width+'.png'),fullPage:true});await page.close();checked++;
+  }
+  const noMatrix=await browser.newPage({javaScriptEnabled:false});await open(noMatrix,'outils/matrice-sources.html');assert.equal(await noMatrix.locator('#matrix-question').isDisabled(),true);await noMatrix.close();
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.

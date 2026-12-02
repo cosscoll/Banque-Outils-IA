@@ -155,3 +155,6 @@ Brief Visuel V1 couvre quatre formats numériques, trois styles, trois cas ficti
 
 ### Mise à jour M — 01/12/2026
 Storyboard V1 propose trois cas fictifs, trois cibles, deux orientations, plans éditables et durées cumulées, CSV protégé contre les cellules à risque de formule, TXT et brouillon SRT. Voir [annexe N](./RECETTE_STORYBOARD_V1.md). Le SRT ne remplace pas une transcription et une synchronisation après montage. Le kit privé et la recette terrain restent distincts.
+
+### Mise à jour Q — 02/12/2026
+Matrice de sources V1 : deux à trois options, trois critères et trois sources, note inconnue distincte de zéro, score indicatif uniquement avec justificatif et référence. Alerte sur champs sources manquants et contradictions déclarées. Export CSV/Markdown. Voir [annexe O](./RECETTE_MATRICE_SOURCES_V1.md). Aucune source vérifiée automatiquement. Kit privé et recette terrain distincts.
