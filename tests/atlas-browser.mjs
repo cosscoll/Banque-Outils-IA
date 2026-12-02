@@ -350,7 +350,7 @@ try{
   // Aide locale : 36 combinaisons, aucune transmission, aucun formulaire.
   for(const width of [320,390,1440]){
     const page=await browser.newPage({viewport:{width,height:844}}),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));
-    await open(page,'contact.html');page.on('request',r=>requests.push(r.url()));
+    page.on('request',r=>{if(/^https?:\/\//.test(r.url()))requests.push(r.url())});await open(page,'contact.html');
     assert.equal(await page.locator('#supportResolve').isDisabled(),true);
     for(const bank of ['redaction','visuel','sites-web','video-audio','automatisation','recherche-analyse']){
       await page.locator('#supportBank').selectOption(bank);

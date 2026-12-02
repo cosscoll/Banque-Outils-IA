@@ -17,7 +17,7 @@ test('unknown keys and forged values fail closed',()=>{
 });
 test('public issue link is bare; no form, network or text input',()=>{
  const h=readFileSync(new URL('../contact.html',import.meta.url),'utf8'),js=readFileSync(new URL('../assets/contact-public.js',import.meta.url),'utf8');
- assert.match(h,/id="supportFields" disabled/);assert.doesNotMatch(h,/product-advisor\.(?:js|css)/);assert.match(h,/href="https:\/\/github.com\/cosscoll\/Banque-Outils-IA\/issues\/new" rel="noopener noreferrer" referrerpolicy="no-referrer"/);
+ assert.match(h,/id="supportFields" disabled/);assert.doesNotMatch(h,/product-advisor\.(?:js|css)|assets\/(?:transformation|obscure-pop)\.css/);assert.match(h,/href="https:\/\/github.com\/cosscoll\/Banque-Outils-IA\/issues\/new" rel="noopener noreferrer" referrerpolicy="no-referrer"/);
  assert.doesNotMatch(h,/<(?:form|input|textarea)\b|issues\/new\?/);
  assert.doesNotMatch(js,/searchParams|location\.assign|fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML/);
 });

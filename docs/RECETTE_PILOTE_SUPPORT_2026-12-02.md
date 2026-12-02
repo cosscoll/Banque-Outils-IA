@@ -17,3 +17,5 @@ Préparer 18 observations, sans données personnelles, sur les six kits déjà i
 Identité du vendeur, canal privé, finalités et conservation des données, droits des fichiers, fiscalité, prix, plateforme et conditions d'achat doivent être validés avant G5. G4 nécessite les essais de débutants et les droits. Le laboratoire de livraison reste hors production. Ne jamais collecter de coordonnées de paiement ou ouvrir de transaction sur Pages.
 
 Correction issue de la CI : Yahya injectait un formulaire global sur Contact. Retiré de cette page uniquement ; la navigation et Yahya sur les autres pages sont conservés. Le test vérifie l'absence de formulaire après exécution des scripts, pas seulement dans le HTML source.
+
+Correction CI complémentaire : les deux feuilles historiques importaient des polices Google distantes. Contact utilise une base locale et les styles de navigation/commerciales existants, sans imports de polices. Le contrôle observe toute requête HTTP(S) dès le chargement, pas seulement après le formulaire. Les autres pages conservent leurs styles et Yahya.
