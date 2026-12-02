@@ -303,7 +303,8 @@ try{
       await page.locator('.tool-return').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),d.first);
       assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
       if(width===390)for(const example of d.cases.filter(c=>c!==d.case)){
-        await open(page,'outils/'+d.file+'.html#cas-'+example);
+        const caseURL=pathToFileURL(join(root,'outils',d.file+'.html'));caseURL.hash='cas-'+example;
+        await page.goto(caseURL.href,{waitUntil:'domcontentloaded'});
         // Force a new document when only a fragment changed.
         await page.reload({waitUntil:'domcontentloaded'});
         await page.locator('#'+d.form+' button[type="submit"]').click();await page.locator('#tool-result-jump').waitFor({state:'visible'});
