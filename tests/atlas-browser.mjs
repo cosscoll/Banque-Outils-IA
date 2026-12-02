@@ -7,7 +7,7 @@ import {join,dirname} from 'node:path';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const evidence=join(root,'qa-screenshots');
 mkdirSync(evidence,{recursive:true});
-const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html','outils/storyboard.html','outils/matrice-sources.html'];
+const pages=['index.html','produit.html','contact.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html','outils/assistant-messages.html','outils/cadrage-site.html','outils/cartographe-flux.html','outils/brief-visuel.html','outils/storyboard.html','outils/matrice-sources.html','livraison.html'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const open=async(page,path)=>page.goto(pathToFileURL(join(root,path)).href,{waitUntil:'domcontentloaded'});
 let checked=0;
@@ -314,6 +314,19 @@ try{
       await page.close();checked++;
     }
     await hub.screenshot({path:join(evidence,'product-direct-tools-'+width+'.png'),fullPage:true});await hub.close();
+  }
+
+  // Préparation de la livraison : information publique, sans transaction.
+  for(const width of [320,390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844},javaScriptEnabled:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await open(page,'produit.html');await page.locator('#delivery-info').click();
+    assert.ok(page.url().endsWith('/livraison.html'));
+    assert.match(await page.locator('#deliveryStatus').innerText(),/Vente et livraison non activées/);
+    assert.equal(await page.locator('.delivery-steps li').count(),4);assert.equal(await page.locator('form,input,[download]').count(),0);
+    await page.locator('.delivery-faq summary').nth(1).focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.delivery-faq details').nth(1).getAttribute('open'),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4);assert.deepEqual(errors,[]);
+    if(width===390||width===1440)await page.screenshot({path:join(evidence,'delivery-preview-'+width+'.png'),fullPage:true});
+    await page.locator('.delivery-cta').click();assert.ok(page.url().endsWith('produit.html#collections'));await page.close();checked++;
   }
 
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,

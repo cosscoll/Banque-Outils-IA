@@ -7,7 +7,7 @@ if(!['pack-pro','banque-ia'].includes(kind)||!['https://cosscoll.github.io/Pack-
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const out='artifacts/public-browser-smoke';await mkdir(out,{recursive:true});
 const report={site:kind,url,started_at:new Date().toISOString(),main_html_match:false,desktop:false,mobile:false,files_match:{},errors:[]};
-const expectedPaths=kind==='banque-ia'?['index.html','produit.html','pack-redaction.html','outils/assistant-messages.html','assets/message-generator.js','assets/product-showroom.css','pack-sites-web.html','outils/cadrage-site.html','assets/site-builder.js','assets/site-builder.css','pack-automatisation.html','outils/cartographe-flux.html','assets/flow-builder.js','assets/flow-builder.css','pack-visuel.html','outils/brief-visuel.html','assets/visual-builder.js','assets/visual-builder.css','pack-video-audio.html','outils/storyboard.html','assets/storyboard.js','assets/storyboard.css','pack-recherche-analyse.html','outils/matrice-sources.html','assets/matrix-builder.js','assets/matrix-builder.css','assets/tool-discovery.css','assets/tool-onboarding.css','assets/tool-onboarding.js']:['index.html'];
+const expectedPaths=kind==='banque-ia'?['index.html','produit.html','pack-redaction.html','outils/assistant-messages.html','assets/message-generator.js','assets/product-showroom.css','pack-sites-web.html','outils/cadrage-site.html','assets/site-builder.js','assets/site-builder.css','pack-automatisation.html','outils/cartographe-flux.html','assets/flow-builder.js','assets/flow-builder.css','pack-visuel.html','outils/brief-visuel.html','assets/visual-builder.js','assets/visual-builder.css','pack-video-audio.html','outils/storyboard.html','assets/storyboard.js','assets/storyboard.css','pack-recherche-analyse.html','outils/matrice-sources.html','assets/matrix-builder.js','assets/matrix-builder.css','assets/tool-discovery.css','assets/tool-onboarding.css','assets/tool-onboarding.js','livraison.html','assets/delivery-preview.css']:['index.html'];
 try{
  const expected=Object.fromEntries(await Promise.all(expectedPaths.map(async path=>[path,hash(await readFile(path))])));
  for(let attempt=0;attempt<8;attempt++){
@@ -176,6 +176,15 @@ try{
       await page.locator('.tool-return').click();if(await page.evaluate(()=>document.activeElement.id)!=='tool-parameters')throw Error('Parameter keyboard focus missing');
       if(runtime.length)throw Error('Shared tool navigation runtime '+runtime.join('; '));
       report[mode+'_onboarding']=true;
+      const hubDelivery=await page.goto(new URL('produit.html',url).href,{waitUntil:'domcontentloaded',timeout:30000});
+      if(hubDelivery?.status()!==200)throw Error('Product hub unavailable');
+      await page.locator('#delivery-info').click();await page.waitForURL('**/livraison.html');
+      if(!(await page.locator('#deliveryStatus').innerText()).includes('Vente et livraison non activées')||await page.locator('form,input,[download]').count())throw Error('Delivery preview boundary missing');
+      await page.locator('.delivery-faq summary').nth(1).click();
+      if(await page.locator('.delivery-faq details').nth(1).getAttribute('open')===null)throw Error('Delivery FAQ not functional');
+      if(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)>4)throw Error('Delivery preview overflow');
+      report[mode+'_delivery_preview']=true;
+      await page.screenshot({path:out+'/delivery-preview-'+mode+'.png',fullPage:true,timeout:10000});
      }
      report[mode]=true;report[mode+'_metrics']=metrics;
      if(runtime.length)report[mode+'_warnings']=runtime.slice(0,3);
@@ -186,7 +195,7 @@ try{
  }
 }catch(e){report.errors.push(String(e.message||e))}
 report.ended_at=new Date().toISOString();
-report.verified_online=expectedPaths.every(path=>report.files_match[path]===true)&&report.desktop&&report.mobile&&(kind!=='banque-ia'||(report.desktop_writing===true&&report.mobile_writing===true&&report.desktop_site_builder===true&&report.mobile_site_builder===true&&report.desktop_flow===true&&report.mobile_flow===true&&report.desktop_visual===true&&report.mobile_visual===true&&report.desktop_story===true&&report.mobile_story===true&&report.desktop_matrix===true&&report.mobile_matrix===true&&report.desktop_onboarding===true&&report.mobile_onboarding===true));
+report.verified_online=expectedPaths.every(path=>report.files_match[path]===true)&&report.desktop&&report.mobile&&(kind!=='banque-ia'||(report.desktop_writing===true&&report.mobile_writing===true&&report.desktop_site_builder===true&&report.mobile_site_builder===true&&report.desktop_flow===true&&report.mobile_flow===true&&report.desktop_visual===true&&report.mobile_visual===true&&report.desktop_story===true&&report.mobile_story===true&&report.desktop_matrix===true&&report.mobile_matrix===true&&report.desktop_onboarding===true&&report.mobile_onboarding===true&&report.desktop_delivery_preview===true&&report.mobile_delivery_preview===true));
 await writeFile(out+'/report.json',JSON.stringify(report,null,2)+'\n');
 if(process.env.GITHUB_STEP_SUMMARY){
  const {appendFile}=await import('node:fs/promises');
@@ -195,7 +204,7 @@ if(process.env.GITHUB_STEP_SUMMARY){
   '| Fichiers publics identiques au code main | '+(expectedPaths.every(path=>report.files_match[path]===true)?'OK':'NON')+' |\n'+
   '| Chromium bureau avec interaction | '+(report.desktop?'OK':'NON')+' |\n'+
   '| Chromium mobile avec interaction | '+(report.mobile?'OK':'NON')+' |\n\n'+
-  (kind==='banque-ia'?'| Assistant Rédaction (bureau + mobile, export) | '+(report.desktop_writing&&report.mobile_writing?'OK':'NON')+' |\n| Cadrage Site (bureau + mobile, HTML et Markdown) | '+(report.desktop_site_builder&&report.mobile_site_builder?'OK':'NON')+' |\n| Cartographe du flux (bureau + mobile, exports et refus) | '+(report.desktop_flow&&report.mobile_flow?'OK':'NON')+' |\n| Brief Visuel (bureau + mobile, SVG/PNG/brief) | '+(report.desktop_visual&&report.mobile_visual?'OK':'NON')+' |\n| Storyboard (bureau + mobile, CSV/TXT/SRT) | '+(report.desktop_story&&report.mobile_story?'OK':'NON')+' |\n| Matrice de sources (bureau + mobile, CSV/MD et note absente) | '+(report.desktop_matrix&&report.mobile_matrix?'OK':'NON')+' |\n| Navigation directe et retour résultat/paramètres | '+(report.desktop_onboarding&&report.mobile_onboarding?'OK':'NON')+' |\n\n':'')+
+  (kind==='banque-ia'?'| Assistant Rédaction (bureau + mobile, export) | '+(report.desktop_writing&&report.mobile_writing?'OK':'NON')+' |\n| Cadrage Site (bureau + mobile, HTML et Markdown) | '+(report.desktop_site_builder&&report.mobile_site_builder?'OK':'NON')+' |\n| Cartographe du flux (bureau + mobile, exports et refus) | '+(report.desktop_flow&&report.mobile_flow?'OK':'NON')+' |\n| Brief Visuel (bureau + mobile, SVG/PNG/brief) | '+(report.desktop_visual&&report.mobile_visual?'OK':'NON')+' |\n| Storyboard (bureau + mobile, CSV/TXT/SRT) | '+(report.desktop_story&&report.mobile_story?'OK':'NON')+' |\n| Matrice de sources (bureau + mobile, CSV/MD et note absente) | '+(report.desktop_matrix&&report.mobile_matrix?'OK':'NON')+' |\n| Navigation directe et retour résultat/paramètres | '+(report.desktop_onboarding&&report.mobile_onboarding?'OK':'NON')+' |\n| Information livraison (sans achat) | '+(report.desktop_delivery_preview&&report.mobile_delivery_preview?'OK':'NON')+' |\n\n':'')+
   'Ne valide pas les accès privés, achats ou performances sur appareils physiques.\n');
 }
 console.log('Public deployment: '+(report.verified_online?'VERIFIED':'NOT VERIFIED'),JSON.stringify(report.errors));
