@@ -178,3 +178,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **02/12/2026 — Recette transversale** : [annexe P](./RECETTE_TRANSVERSALE_SIX_BANQUES_2026-12-02.md), accès direct aux six démonstrateurs, guides de démarrage et navigation clavier résultat/paramètres. Les validations externes et la commercialisation restent distinctes.
 
 - **02/12/2026 — Préparation livraison** : [annexe Q](./RECETTE_PREPARATION_LIVRAISON_2026-12-02.md). Parcours prévu expliqué, laboratoire local sur fichiers fictifs. Aucun service de vente ou de livraison réel ; G4/G5 non atteints.
+
+- **02/12/2026 — Offres candidates** : [annexe R](./RECETTE_OFFRES_CANDIDATS_2026-12-02.md), inventaires factuels des six candidats, formats, prérequis et limites. Tarifs de test internes uniquement, aucune ouverture commerciale.

@@ -138,3 +138,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 02/12/2026 — SOC-04/SOC-05 partiels : annexe P, accès direct gratuit sur les six cartes, guide commun et navigation résultat/paramètres par focus clavier. Tests 18 cas et recette publique étendue. Appareils physiques, audit d'accessibilité complet et G4/G5 restent ouverts.
 
 - 02/12/2026 — DEL-01 préparatoire : annexe Q, page informative et laboratoire HTTP privé sur données fictives (15 scénarios). Aucun fournisseur, compte marchand, accès réel ni paiement. DEL-01/PAY-01 restent bloqués pour mise en service.
+
+- 02/12/2026 — BIZ-01/R-11 préparatoires : annexe R, six inventaires candidats (62 modèles, 169 fichiers, 18 cas), formats, prérequis et exclusions ; prix et vente non décidés. Dossier économique privé distinct.
