@@ -329,6 +329,24 @@ try{
     await page.locator('.delivery-cta').click();assert.ok(page.url().endsWith('produit.html#collections'));await page.close();checked++;
   }
 
+  // Inventaires candidats : les six contenus restent informatifs.
+  const offerSpecs=[{"slug":"redaction","count":12,"unit":"modèles de texte","fileCount":29},{"slug":"visuel","count":10,"unit":"gabarits SVG","fileCount":28},{"slug":"sites-web","count":10,"unit":"sections HTML","fileCount":24},{"slug":"video-audio","count":10,"unit":"scripts","fileCount":30},{"slug":"automatisation","count":10,"unit":"modèles de flux","fileCount":23},{"slug":"recherche-analyse","count":10,"unit":"matrices CSV","fileCount":35}];
+  for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    for(const d of offerSpecs){
+      await open(page,'produit.html');await page.locator('.collection-tile[href$="pack-'+d.slug+'.html"]').click();
+      const section=page.locator('.candidate-detail');await section.scrollIntoViewIfNeeded();
+      assert.match(await section.innerText(),new RegExp(d.count+' '+d.unit));
+      assert.ok((await section.innerText()).includes(d.fileCount+' fichiers au total'));
+      assert.match(await section.innerText(),/Ce qui n'est pas inclus/);
+      assert.match(await page.locator('.shop-unavailable').innerText(),/Prix : non fixé/);
+      assert.equal(await page.locator('a[href$=".zip"],a[href*="checkout"]').count(),0);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4);
+    }
+    await page.screenshot({path:join(evidence,'candidate-offers-'+width+'.png'),fullPage:true});
+    assert.deepEqual(errors,[]);await page.close();checked++;
+  }
+
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
   const attachModel=async(page,requests)=>{
