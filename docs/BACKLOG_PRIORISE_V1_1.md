@@ -136,3 +136,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 02/12/2026 — Q-01 : Matrice de sources V1, trois dossiers fictifs, trois critères normalisés, deux à trois options, alertes et export CSV/Markdown. Données absentes indéterminées. Voir annexe O ; CI et production à confirmer, Q-02 distinct.
 
 - 02/12/2026 — SOC-04/SOC-05 partiels : annexe P, accès direct gratuit sur les six cartes, guide commun et navigation résultat/paramètres par focus clavier. Tests 18 cas et recette publique étendue. Appareils physiques, audit d'accessibilité complet et G4/G5 restent ouverts.
+
+- 02/12/2026 — DEL-01 préparatoire : annexe Q, page informative et laboratoire HTTP privé sur données fictives (15 scénarios). Aucun fournisseur, compte marchand, accès réel ni paiement. DEL-01/PAY-01 restent bloqués pour mise en service.
