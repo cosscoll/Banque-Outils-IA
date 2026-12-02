@@ -25,7 +25,8 @@ test('Page Produit : six objectifs en accès direct, sans empilement de CTA',()=
     assert.ok(hub.includes(label),label);
   assert.doesNotMatch(hub,/id="comment-acheter"|class="commercial-end"|class="commercial-actions"/,'Sections et CTA superflus');
   assert.match(hub,/Ces banques sont en préparation/);
-  assert.ok(hub.includes("Tester l'outil gratuit Rédaction"));
+  assert.equal((hub.match(/class="collection-try"/g)||[]).length,6);
+  assert.ok(hub.includes('href="./outils/assistant-messages.html#cas-artisan"'));
   assert.ok(hub.includes('services tiers du catalogue'));
 });
 

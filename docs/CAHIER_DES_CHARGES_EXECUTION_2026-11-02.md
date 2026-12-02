@@ -174,3 +174,5 @@ La validation juridique et fiscale reste à effectuer pour l'entité, les produi
 - **01/12/2026 — Vidéo & audio V1** : Storyboard local, plan de tournage, script, sous-titres préparatoires et exports CSV/TXT/SRT. Voir [annexe N](./RECETTE_STORYBOARD_V1.md). Aucun média généré ni transmis, aucune vente.
 
 - **02/12/2026 — Recherche & analyse V1** : matrice documentaire, sources, pondération et alertes, exports CSV/Markdown. Voir [annexe O](./RECETTE_MATRICE_SOURCES_V1.md). Aucune recherche web automatique, décision ou vente.
+
+- **02/12/2026 — Recette transversale** : [annexe P](./RECETTE_TRANSVERSALE_SIX_BANQUES_2026-12-02.md), accès direct aux six démonstrateurs, guides de démarrage et navigation clavier résultat/paramètres. Les validations externes et la commercialisation restent distinctes.

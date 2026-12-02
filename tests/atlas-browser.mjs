@@ -283,6 +283,38 @@ try{
   }
   const noMatrix=await browser.newPage({javaScriptEnabled:false});await open(noMatrix,'outils/matrice-sources.html');assert.equal(await noMatrix.locator('#matrix-question').isDisabled(),true);await noMatrix.close();
 
+  // Cross-tool recipe: all 18 public examples and keyboard-friendly result navigation.
+  const crossSpecs=[{"file":"assistant-messages","case":"artisan","cases":["artisan","commerce","consultant"],"form":"messageForm","output":"messageOutput","download":"saveMessage","heading":"resultTitle","first":"formTitle"},{"file":"brief-visuel","case":"atelier","cases":["atelier","menu","saison"],"form":"visualForm","output":"visualBrief","download":"downloadVisualSvg","heading":"tool-result","first":"tool-parameters"},{"file":"cadrage-site","case":"artisan","cases":["artisan","commerce","consultant"],"form":"siteForm","output":"siteBrief","download":"downloadSite","heading":"resultTitle","first":"projectTitle"},{"file":"storyboard","case":"artisan","cases":["artisan","tutoriel","visite"],"form":"storyForm","output":"storyResult","download":"storyCsv","heading":"tool-result","first":"tool-parameters"},{"file":"cartographe-flux","case":"devis","cases":["devis","rappel","reponse"],"form":"flowForm","output":"flowTrace","download":"downloadFlowMd","heading":"flowResultTitle","first":"flowPlanTitle"},{"file":"matrice-sources","case":"prestataires","cases":["prestataires","concurrence","logiciel"],"form":"matrixForm","output":"matrixNote","download":"matrixMd","heading":"tool-result","first":"tool-parameters"}];
+  for(const width of [390,1440]){
+    const hub=await browser.newPage({viewport:{width,height:844}});await open(hub,'produit.html');
+    assert.equal(await hub.locator('.collection-choice').count(),6);
+    for(const d of crossSpecs){
+      const page=await browser.newPage({viewport:{width,height:844}}),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));
+      await open(page,'produit.html');await page.locator('.collection-try[href$="/'+d.file+'.html#cas-'+d.case+'"]').click();
+      assert.equal(await page.locator('.tool-start').count(),1);
+      assert.equal(await page.locator('#tool-result-jump').isVisible(),false);
+      page.on('request',r=>{if(['fetch','xhr'].includes(r.resourceType()))requests.push(r.url())});
+      await page.locator('#'+d.form+' button[type="submit"]').click();await page.locator('#tool-result-jump').waitFor({state:'visible'});
+      assert.equal(await page.locator('#'+d.download).isEnabled(),true);
+      await page.locator('#tool-result-jump').focus();await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),d.heading);
+      assert.ok(await page.evaluate(id=>{const el=document.getElementById(id);const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight},d.heading));
+      assert.ok(page.url().endsWith('#cas-'+d.case),'Do not replace preset hash');
+      await page.locator('.tool-return').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),d.first);
+      assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+      if(width===390)for(const example of d.cases.filter(c=>c!==d.case)){
+        await open(page,'outils/'+d.file+'.html#cas-'+example);
+        // Force a new document when only a fragment changed.
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.locator('#'+d.form+' button[type="submit"]').click();await page.locator('#tool-result-jump').waitFor({state:'visible'});
+        assert.equal(await page.locator('#'+d.download).isEnabled(),true,'Case '+d.file+'/'+example);
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4);
+      await page.close();checked++;
+    }
+    await hub.screenshot({path:join(evidence,'product-direct-tools-'+width+'.png'),fullPage:true});await hub.close();
+  }
+
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
   const attachModel=async(page,requests)=>{
