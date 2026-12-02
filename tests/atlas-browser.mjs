@@ -426,6 +426,33 @@ try{
     await page.screenshot({path:join(evidence,'chatbot-generatif-'+width+'.png'),fullPage:false});
     await page.close();checked++;
   }
+  // Cancellation race: a delayed reply must never reappear after reset, close or withdrawal.
+  for(const action of ['reset','close','withdraw']){
+    const page=await browser.newPage({viewport:{width:390,height:844}});const seen=[],errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    let release,first=true;const gate=new Promise(r=>release=r);
+    await page.route('**/api/chat',async route=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'Content-Type'};
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers,body:''});
+      seen.push(route.request().method());
+      const delayed=first;first=false;if(delayed)await gate;
+      try{await route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({reply:delayed?'ANCIENNE REPONSE':'NOUVELLE REPONSE',products:[{id:'constructor'},{id:'web'}]})});}catch{}
+    });
+    await open(page,'index.html');await page.locator('#productGuideToggle').click();
+    assert.deepEqual(seen,[]);await page.locator('#productGuideConsent').check();
+    await page.locator('#productGuideInput').fill('Ancienne question');await page.locator('#productGuideSend').click();
+    await page.waitForFunction(()=>document.querySelector('.product-guide-thinking'));
+    for(let i=0;i<50&&seen.length===0;i++)await page.waitForTimeout(20);
+    assert.equal(seen.length,1);
+    if(action==='reset')await page.locator('#productGuideReset').click();
+    if(action==='close'){await page.locator('#productGuideClose').click();await page.locator('#productGuideToggle').click();}
+    if(action==='withdraw'){await page.locator('#productGuideConsent').uncheck();assert.match(await page.locator('#productGuideStatus').innerText(),/Accord retiré/);await page.locator('#productGuideConsent').check();}
+    await page.locator('#productGuideInput').fill('Nouvelle question');await page.locator('#productGuideSend').click();
+    release();await page.waitForFunction(()=>document.querySelector('#productGuideMessages').textContent.includes('NOUVELLE REPONSE'));
+    assert.doesNotMatch(await page.locator('#productGuideMessages').innerText(),/ANCIENNE REPONSE/);
+    assert.equal(await page.locator('.product-guide-result').count(),1);assert.equal(await page.locator('.product-guide-result a').getAttribute('href'),'./pack-sites-web.html');
+    assert.deepEqual(errors,[]);await page.close();checked++;
+  }
   const hub=await browser.newPage({viewport:{width:390,height:844}});
   const hubReq=[];await attachModel(hub,hubReq);
   await open(hub,'produit.html');

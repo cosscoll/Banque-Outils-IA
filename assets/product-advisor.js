@@ -16,9 +16,9 @@
  root.className='product-guide';root.id='productGuide';
  root.innerHTML=[
   '<button class="product-guide-toggle" id="productGuideToggle" type="button" aria-controls="productGuidePanel" aria-expanded="false">',
-    '<span class="product-guide-spark" aria-hidden="true">✳</span><span>Conseiller IA</span></button>',
+    '<span class="product-guide-spark" aria-hidden="true">✳</span><span>Yahya · assistant IA</span></button>',
   '<section class="product-guide-panel" id="productGuidePanel" aria-label="Conseiller IA pour choisir une banque" hidden>',
-  '<div class="product-guide-header"><div><strong>Conseiller IA</strong><span id="productGuideStatus" role="status">Réponses générées selon votre projet</span></div>',
+  '<div class="product-guide-header"><div><strong>Yahya</strong><span id="productGuideStatus" role="status">Assistant IA · accord requis avant envoi</span></div>',
   '<div class="product-guide-header-actions"><button type="button" id="productGuideReset" aria-label="Recommencer la conversation" title="Recommencer">↺</button>',
   '<button type="button" id="productGuideClose" aria-label="Fermer le guide" title="Fermer">×</button></div></div>',
   '<div class="product-guide-messages" id="productGuideMessages" role="log" aria-live="polite" aria-relevant="additions"></div>',
@@ -37,7 +37,7 @@
  reset=$('productGuideReset'),messages=$('productGuideMessages'),choices=$('productGuideChoices'),
  form=$('productGuideForm'),input=$('productGuideInput'),consent=$('productGuideConsent'),
  send=$('productGuideSend'),status=$('productGuideStatus');
- let history=[],pending=false,controller=null,healthChecked=false;
+ let history=[],pending=false,active=null;
  const make=(tag,cls,text)=>{
   const el=document.createElement(tag);
   if(cls)el.className=cls;
@@ -63,8 +63,8 @@
   }
  };
  const card=product=>{
-  const p=PRODUCTS[product?.id];
-  if(!p)return;
+  if(!Object.prototype.hasOwnProperty.call(PRODUCTS,product?.id))return;
+  const p=PRODUCTS[product.id];
   const el=make('div','product-guide-result');
   el.appendChild(make('strong',null,p.title));
   el.appendChild(make('small',null,'Collection en préparation · pas encore en vente'));
@@ -74,17 +74,14 @@
   pending=value;send.disabled=value;input.disabled=value;
   choices.querySelectorAll('button').forEach(x=>x.disabled=value);
  };
- const getAvailable=async()=>{
-  if(healthChecked)return;
-  healthChecked=true;setStatus('Connexion au modèle IA…');
-  try{
-   const r=await fetch(API,{method:'GET',mode:'cors',cache:'no-store'});
-   const data=await r.json();
-   setStatus(r.ok&&data.ready?'IA générative disponible':'IA non configurée actuellement');
-  }catch{setStatus('Connexion IA momentanément indisponible');}
+ // Cancel only the active request. Late replies cannot mutate a new conversation.
+ const cancel=()=>{
+  const request=active;active=null;
+  if(request){request.controller.abort();request.indicator?.remove();request.user?.remove();}
+  setBusy(false);
  };
  const start=()=>{
-  if(controller){controller.abort();controller=null;}
+  cancel();
   history=[];messages.replaceChildren();
   setBusy(false);
   bubble('Décrivez ce que vous voulez accomplir. Je vous poserai des questions si nécessaire pour trouver la banque adaptée.','bot');
@@ -94,20 +91,21 @@
   const value=String(text||'').trim().slice(0,400);
   if(!value||pending)return;
   if(!consent.checked){setStatus('Cochez l’accord d’envoi à l’IA pour commencer.');consent.focus();return;}
-  bubble(value,'user');input.value='';
+  const user=bubble(value,'user');input.value='';
   const payload={messages:[...history,{role:'user',content:value}]};
-  controller=new AbortController();setBusy(true);
+  const request={controller:new AbortController(),user,indicator:null};active=request;setBusy(true);
   setStatus('L’IA prépare une réponse…');
-  const indicator=bubble('L’IA réfléchit…','bot');indicator.classList.add('product-guide-thinking');
+  const indicator=bubble('L’IA réfléchit…','bot');indicator.classList.add('product-guide-thinking');request.indicator=indicator;
   try{
-   const timer=setTimeout(()=>controller?.abort(),26000);
+   const timer=setTimeout(()=>request.controller.abort(),26000);
    let response,data;
    try{
     response=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify(payload),signal:controller.signal});
+     body:JSON.stringify(payload),signal:request.controller.signal});
     data=await response.json();
    }finally{clearTimeout(timer);}
+   if(active!==request)return;
    if(!response.ok||!data||typeof data.reply!=='string'||!data.reply.trim()){
     const code=data?.error||'';
     if(response.status===429)throw new Error('Le modèle reçoit trop de demandes. Réessayez plus tard.');
@@ -121,24 +119,26 @@
    history=[...history,{role:'user',content:value},{role:'assistant',content:data.reply.slice(0,850)}].slice(-6);
    setStatus('Réponse générée par IA');
   }catch(err){
+   if(active!==request)return;
    indicator.remove();
    bubble(err?.name==='AbortError'?'La réponse a pris trop de temps. Réessayez.':
     err instanceof Error&&/trop de demandes|n.est pas encore configuré|attend l.activation|momentanément indisponible/.test(err.message)?err.message:
     'Connexion à l’IA impossible pour le moment. Réessayez.','bot');
    setStatus('IA momentanément indisponible');
   }finally{
-   controller=null;setBusy(false);input.focus();messages.scrollTop=messages.scrollHeight;
+   if(active===request){active=null;setBusy(false);if(!panel.hidden)input.focus();messages.scrollTop=messages.scrollHeight;}
   }
  };
  const open=value=>{
-  if(!value&&controller){controller.abort();controller=null;}
+  if(!value&&active){cancel();setStatus('Demande interrompue. Vous pouvez reprendre.');}
   panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
-  if(value){getAvailable();input.focus();}else toggle.focus();
+  if(value){input.focus();}else toggle.focus();
  };
  start();
  toggle.addEventListener('click',()=>open(panel.hidden));
  close.addEventListener('click',()=>open(false));
- reset.addEventListener('click',()=>{start();input.focus();setStatus('Nouvelle conversation');});
+ reset.addEventListener('click',()=>{start();input.value='';input.focus();setStatus('Nouvelle conversation');});
+ consent.addEventListener('change',()=>{if(!consent.checked){start();input.value='';setStatus('Accord retiré : conversation effacée de cette page.');}else setStatus('Accord donné. Vous pouvez poser votre question.');});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();open(false);}});
  document.querySelectorAll('[data-open-product-guide]').forEach(button=>button.addEventListener('click',()=>open(true)));
  form.addEventListener('submit',e=>{e.preventDefault();sendMessage(input.value);});

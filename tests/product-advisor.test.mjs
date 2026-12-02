@@ -108,7 +108,7 @@ test('Pages : la fenêtre conserve des contrôles identifiables et aucune clé c
  const pages=['index.html','produit.html','catalogue.html','fiches.html','parcours.html','avancement.html','pack-redaction.html','pack-visuel.html','pack-sites-web.html','pack-video-audio.html','pack-automatisation.html','pack-recherche-analyse.html'];
  for(const p of pages){
   const html=readFileSync(new URL('../'+p,import.meta.url),'utf8');
-  assert.match(html,/product-advisor\.js\?v=20261103-g2/,p);
+  assert.match(html,/product-advisor\.js\?v=20261202-g3/,p);
   assert.match(html,/product-advisor\.css\?v=20261103-g1/,p);
  }
  assert.doesNotMatch(readFileSync(new URL('../contact.html',import.meta.url),'utf8'),/product-advisor\.(?:js|css)/,'Contact is strictly local');
@@ -128,4 +128,11 @@ test('API : header OIDC Vercel utilisé seulement après activation',async()=>{
   assert.equal(res.statusCode,200);
   assert.equal(authorization,'Bearer test-oidc-token');
  }finally{global.fetch=old;clean();}
+});
+
+test('API : six démos actuelles, nom Yahya, clés héritées rejetées',()=>{
+ assert.match(api.SYSTEM,/Yahya/);assert.match(api.SYSTEM,/six démonstrateurs gratuits/);assert.doesNotMatch(api.SYSTEM,/seul produit de démonstration/);
+ for(const id of ['constructor','__proto__','toString','hasOwnProperty'])assert.deepEqual(api.parseReply('Réponse. [[packs:'+id+']]').products,[]);
+ assert.deepEqual(api.parseReply('Réponse. [[packs:__proto__,web,constructor,redaction]]').products.map(p=>p.id),['web','redaction']);
+ assert.match(client,/active!==request/);assert.match(client,/request\.controller\.abort/);assert.match(client,/Accord retiré/);assert.doesNotMatch(client,/method:'GET'/);
 });
