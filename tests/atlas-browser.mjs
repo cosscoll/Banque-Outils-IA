@@ -347,6 +347,27 @@ try{
     assert.deepEqual(errors,[]);await page.close();checked++;
   }
 
+  // Aide locale : 36 combinaisons, aucune transmission, aucun formulaire.
+  for(const width of [320,390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844}}),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',r=>{if(/^https?:\/\//.test(r.url()))requests.push(r.url())});await open(page,'contact.html');
+    assert.equal(await page.locator('#supportResolve').isDisabled(),true);
+    for(const bank of ['redaction','visuel','sites-web','video-audio','automatisation','recherche-analyse']){
+      await page.locator('#supportBank').selectOption(bank);
+      for(const issue of ['start','generate','export','lost','meaning','purchase']){
+        await page.locator('#supportIssue').selectOption(issue);
+        await page.locator('#supportResolve').click();
+        assert.equal(await page.locator('#supportAction').isVisible(),true);assert.equal(await page.evaluate(()=>document.activeElement.id),'supportResultTitle');
+        const href=await page.locator('#supportAction').getAttribute('href');assert.ok(issue==='purchase'?href==='./livraison.html':href.startsWith('./outils/'));
+      }
+    }
+    assert.equal(await page.locator('form,input,textarea').count(),0);assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=4);
+    if(width!==320)await page.screenshot({path:join(evidence,'support-guide-'+width+'.png'),fullPage:true});
+    await page.close();checked++;
+  }
+  const offlineHelp=await browser.newPage({javaScriptEnabled:false});await open(offlineHelp,'contact.html');assert.equal(await offlineHelp.locator('#supportBank').isDisabled(),true);assert.equal(await offlineHelp.locator('.support-links>div a').count(),6);await offlineHelp.close();
+
   // Le modèle est externe : tests d'interface avec un vrai contrat HTTP simulé,
   // sans appel payant ni fausses réponses locales dans l'application.
   const attachModel=async(page,requests)=>{

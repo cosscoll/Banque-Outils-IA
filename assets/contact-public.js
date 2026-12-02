@@ -1,17 +1,19 @@
-/* Prépare un brouillon d'issue GitHub, sans collecter ni stocker de données. */
-(()=>{
+/* Local troubleshooting: fixed enum inputs only, no network or data collection. */
+(function(){
 'use strict';
-const form=document.getElementById('publicContactForm');
-if(!form)return;
-form.addEventListener('submit',event=>{
-  event.preventDefault();
-  if(!form.reportValidity())return;
-  const subject=document.getElementById('contactSubject').value.trim();
-  const message=document.getElementById('contactMessage').value.trim();
-  if(subject.length<5||message.length<15)return;
-  const dest=new URL('https://github.com/cosscoll/Banque-Outils-IA/issues/new');
-  dest.searchParams.set('title','[Contact Banque Outils IA] '+subject);
-  dest.searchParams.set('body',message+'\n\n---\nDemande préparée depuis la page Contact du projet. Aucune information privée ne doit être publiée ici.');
-  window.location.assign(dest.toString());
-});
+const banks={"redaction":{"label":"Rédaction","path":"./outils/assistant-messages.html#cas-artisan","steps":"Créez le brouillon, relisez-le puis téléchargez le fichier TXT."},"visuel":{"label":"Design & visuels","path":"./outils/brief-visuel.html#cas-atelier","steps":"Créez le visuel puis choisissez SVG, PNG ou Markdown."},"sites-web":{"label":"Sites web","path":"./outils/cadrage-site.html#cas-artisan","steps":"Générez le prototype puis téléchargez le fichier HTML ou le plan Markdown."},"video-audio":{"label":"Vidéo & audio","path":"./outils/storyboard.html#cas-artisan","steps":"Vérifiez les durées, générez le storyboard puis exportez CSV, TXT ou SRT."},"automatisation":{"label":"Automatisation","path":"./outils/cartographe-flux.html#cas-devis","steps":"Lancez la simulation puis exportez la documentation Markdown ou JSON."},"recherche-analyse":{"label":"Recherche & analyse","path":"./outils/matrice-sources.html#cas-prestataires","steps":"Renseignez notes, justifications et sources puis exportez CSV ou Markdown."}};
+const issues={"start":{"label":"Je ne sais pas par où commencer","title":"Commencez avec un cas fictif","text":"Chargez l'exemple déjà rempli, suivez le guide en trois étapes, puis remplacez les champs par vos propres informations non sensibles."},"generate":{"label":"Le résultat ne se génère pas","title":"Vérifiez les champs et les alertes","text":"Vérifiez les champs obligatoires, les limites de longueur, les valeurs et les alertes. Activez JavaScript dans un navigateur récent si nécessaire ; ne désactivez pas ses protections de sécurité."},"export":{"label":"Je ne retrouve pas mon téléchargement","title":"Vérifiez le résultat et les téléchargements","text":"Le bouton d'export s'active après génération d'un résultat valide. Retrouvez le fichier dans Téléchargements ou Fichiers. Si les paramètres ont changé, générez de nouveau le résultat."},"lost":{"label":"J'ai perdu ma saisie","title":"Reprendre avec un exemple","text":"Les démonstrateurs ne sauvegardent pas le travail entre deux ouvertures. Un brouillon non exporté peut être perdu. Utilisez un exemple pour repartir, puis exportez avant de quitter."},"meaning":{"label":"Je ne comprends pas le résultat","title":"Vérifiez les limites de l'outil","text":"Le résultat provient de modèles ou calculs locaux, pas d'une IA connectée. Lisez les limites et vérifiez les données avant toute utilisation réelle."},"purchase":{"label":"Je cherche un achat ou un accès privé","title":"La vente n'est pas ouverte","text":"Aucun compte acheteur, paiement, précommande, droit d'accès ou récupération premium n'est actif. Consultez le parcours de livraison envisagé. Ne partagez aucune donnée de commande ni de paiement."}};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function resolve(bank,issue){
+ if(!own(banks,bank)||!own(issues,issue))return null;
+ const b=banks[bank],i=issues[issue];return {title:i.title,text:i.text,detail:issue==='purchase'?'':b.steps,path:issue==='purchase'?'./livraison.html':b.path,action:issue==='purchase'?'Comprendre la livraison prévue ↗':'Ouvrir le cas fictif '+b.label+' ↗'};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={resolve,banks,issues};
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id),fields=$('supportFields');if(!fields)return;
+const bank=$('supportBank'),issue=$('supportIssue'),button=$('supportResolve'),out=$('supportResult'),link=$('supportAction');
+function clear(){button.disabled=!resolve(bank.value,issue.value);link.hidden=true;link.removeAttribute('href');out.textContent='Choisissez un outil et une difficulté, puis affichez les étapes.';}
+bank.addEventListener('change',clear);issue.addEventListener('change',clear);
+button.addEventListener('click',()=>{const r=resolve(bank.value,issue.value);if(!r)return;out.replaceChildren();const h=document.createElement('h3'),p=document.createElement('p');h.textContent=r.title;p.textContent=r.text;out.append(h,p);if(r.detail){const d=document.createElement('p');d.textContent=r.detail;out.append(d);}link.href=r.path;link.textContent=r.action;link.hidden=false;$('supportResultTitle').focus({preventScroll:true});$('supportResultTitle').scrollIntoView({block:'start',behavior:'instant'});});
+fields.disabled=false;clear();
 })();

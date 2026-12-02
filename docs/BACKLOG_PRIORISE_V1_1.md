@@ -140,3 +140,5 @@ Banque Outils IA · V1.1 · 02/11/2026. Référentiel de pilotage rattaché au c
 - 02/12/2026 — DEL-01 préparatoire : annexe Q, page informative et laboratoire HTTP privé sur données fictives (15 scénarios). Aucun fournisseur, compte marchand, accès réel ni paiement. DEL-01/PAY-01 restent bloqués pour mise en service.
 
 - 02/12/2026 — BIZ-01/R-11 préparatoires : annexe R, six inventaires candidats (62 modèles, 169 fichiers, 18 cas), formats, prérequis et exclusions ; prix et vente non décidés. Dossier économique privé distinct.
+
+- 02/12/2026 — MKT-01/SUP-01 préparatoires : annexe S, remplacement du formulaire de contact à paramètres publics par une aide locale (36 cas). Canal privé, SAV et autorisation commerciale restent non configurés.
